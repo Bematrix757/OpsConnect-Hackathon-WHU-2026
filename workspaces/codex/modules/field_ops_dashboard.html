@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpsPilot Dashboard</title>
+  <style>
+    :root {
+      --ink: #14213d;
+      --panel: rgba(255, 255, 255, 0.82);
+      --panel-strong: rgba(255, 255, 255, 0.95);
+      --line: rgba(20, 33, 61, 0.12);
+      --text: #172033;
+      --muted: #5f6b82;
+      --critical: #d62828;
+      --high: #f77f00;
+      --medium: #fcbf49;
+      --low: #2a9d8f;
+      --accent: #0f766e;
+      --accent-2: #2563eb;
+      --bg: linear-gradient(145deg, #f6f2e9 0%, #e6f0ff 48%, #eef7f2 100%);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 18px 42px rgba(20, 33, 61, 0.08);
+    }
+    .panel strong.kicker {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 0.95;
+      margin-bottom: 14px;
+      max-width: 10ch;
+    }
+    .subline {
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 70ch;
+    }
+    .hero-grid, .stats, .content-grid, .journey-grid, .ai-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .stats {
+      grid-template-columns: repeat(4, 1fr);
+      margin-bottom: 20px;
+    }
+    .stat {
+      padding: 18px;
+      border-radius: 20px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+    }
+    .stat .label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .stat .value {
+      margin-top: 10px;
+      font-size: 34px;
+      font-weight: 700;
+    }
+    .stat .detail {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .content-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      margin-bottom: 20px;
+    }
+    .journey-grid {
+      grid-template-columns: repeat(4, 1fr);
+      margin-bottom: 20px;
+    }
+    .ai-grid {
+      grid-template-columns: repeat(3, 1fr);
+      margin-bottom: 20px;
+    }
+    .section-title {
+      margin-bottom: 14px;
+      font-size: 22px;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .table th, .table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      vertical-align: top;
+    }
+    .table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .critical { background: rgba(214, 40, 40, 0.12); color: var(--critical); }
+    .high { background: rgba(247, 127, 0, 0.12); color: var(--high); }
+    .medium { background: rgba(252, 191, 73, 0.18); color: #8a5a00; }
+    .low { background: rgba(42, 157, 143, 0.12); color: var(--low); }
+    .cluster, .journey, .logic, .bullet {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--panel-strong);
+    }
+    .cluster h3, .journey h3, .logic h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .muted { color: var(--muted); }
+    ul.clean {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+    .stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .stack span {
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media (max-width: 1120px) {
+      .hero, .content-grid, .journey-grid, .ai-grid, .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="panel">
+        <strong class="kicker">Field Service OS</strong>
+        <h1>Low-tech intake. High-clarity operations.</h1>
+        <p class="subline">
+          OpsPilot sammelt QR-Meldungen, WhatsApp-Nachrichten und App-Uploads in einer gemeinsamen Queue,
+          priorisiert automatisch und bündelt ähnliche Probleme, Ersatzteile und Standorte zu klaren Entscheidungen.
+        </p>
+        <div class="stack">
+          <span>QR-Code Intake</span>
+          <span>WhatsApp Structuring</span>
+          <span>AI Dedupe</span>
+          <span>Slack Alerts</span>
+          <span>SwiftUI Technician App</span>
+        </div>
+      </div>
+      <div class="panel">
+        <strong class="kicker">Pilot Scope</strong>
+        <h2 class="section-title">Was nächste Woche live gehen kann</h2>
+        <div class="bullet">
+          <p>1. QR-Code auf Roboter oder Lagerplatz öffnet eine 1-Screen Meldemaske.</p>
+        </div>
+        <div class="bullet" style="margin-top:10px;">
+          <p>2. WhatsApp dient als bequemster Kanal für wenig digital affine Techniker.</p>
+        </div>
+        <div class="bullet" style="margin-top:10px;">
+          <p>3. Dashboard verdichtet alle Meldungen nach Priorität, Status, Standort und Nachbestellungsbedarf.</p>
+        </div>
+        <div class="bullet" style="margin-top:10px;">
+          <p>4. Slack bekommt nur die wenigen Alerts, die sofortige interne Aktion brauchen.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="content-grid">
+      <div class="panel">
+        <strong class="kicker">Operations Queue</strong>
+        <h2 class="section-title">Offene Meldungen</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Firma / Standort</th>
+              <th>Problem</th>
+              <th>Techniker</th>
+              <th>Kanal</th>
+              <th>Priorität</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="reports-body"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <strong class="kicker">Bestellbündelung</strong>
+        <h2 class="section-title">Top Reorder-Cluster</h2>
+        <div id="clusters"></div>
+        <p class="footer-note">Ziel ist nicht jede Meldung einzeln zu bearbeiten, sondern gleiche Probleme, gleiche SKUs und gleiche Routen zusammenzulegen.</p>
+      </div>
+    </section>
+
+    <section class="journey-grid">
+      <div class="panel journey">
+        <strong class="kicker">Journey 1</strong>
+        <h3>Nachbestellung per QR</h3>
+        <p class="muted">Scannen, Teil wählen, optional Foto, absenden. Standort und Gerät werden automatisch mitgegeben.</p>
+      </div>
+      <div class="panel journey">
+        <strong class="kicker">Journey 2</strong>
+        <h3>Problem via WhatsApp</h3>
+        <p class="muted">Freitext oder Foto reicht. AI erstellt daraus einen standardisierten Fall mit Priorität und Handlungsempfehlung.</p>
+      </div>
+      <div class="panel journey">
+        <strong class="kicker">Journey 3</strong>
+        <h3>Simple iPhone App</h3>
+        <p class="muted">Drei große Buttons, minimale Navigation, klare Bestätigung. Bedienbar auch bei geringer Tech-Affinität.</p>
+      </div>
+      <div class="panel journey">
+        <strong class="kicker">Journey 4</strong>
+        <h3>Dashboard + Slack</h3>
+        <p class="muted">Operations sieht die Gesamtlast, Slack erhält nur die kritischen Cluster und Entscheidungen.</p>
+      </div>
+    </section>
+
+    <section class="ai-grid">
+      <div class="panel logic">
+        <strong class="kicker">AI Logic</strong>
+        <h3>Klassifizieren</h3>
+        <p class="muted">Freitext, Bilder und Sprachmemos werden in wenige operative Klassen übersetzt: Nachbestellung, Reinigungsqualität, Batterie, Blockade, Sonstiges.</p>
+      </div>
+      <div class="panel logic">
+        <strong class="kicker">AI Logic</strong>
+        <h3>Bündeln</h3>
+        <p class="muted">Ähnliche Fälle werden pro Firma, Standort, Robotertyp und Problemklasse zusammengeführt, damit Doppelarbeit verschwindet.</p>
+      </div>
+      <div class="panel logic">
+        <strong class="kicker">AI Logic</strong>
+        <h3>Ausspielen</h3>
+        <p class="muted">Die KI formuliert kurze Rückmeldungen an Techniker und verdichtete Slack-Digests für interne Teams.</p>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel">
+        <strong class="kicker">Architecture</strong>
+        <h2 class="section-title">Pragmatischer Hackathon-Stack</h2>
+        <table class="table">
+          <tbody>
+            <tr><th>iPhone App</th><td>SwiftUI mit `NavigationStack`, `PhotosPicker`, local draft state</td></tr>
+            <tr><th>Backend</th><td>FastAPI als Intake- und Routing-Layer</td></tr>
+            <tr><th>Datenbank</th><td>SQLite für Pilot, kompatibel mit vorhandenen `users` und `companies` Tabellen</td></tr>
+            <tr><th>AI</th><td>LLM für Structuring plus regelbasierte Dedupe-Fallbacks</td></tr>
+            <tr><th>WhatsApp</th><td>Twilio Sandbox oder Meta Cloud API</td></tr>
+            <tr><th>Slack</th><td>Webhook oder Bot für kritische Cluster und tägliche Digest</td></tr>
+            <tr><th>Dashboard</th><td>Statisches HTML für die Demo, später React oder Next.js</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <strong class="kicker">Recommendation</strong>
+        <h2 class="section-title">Größter Hebel</h2>
+        <p class="muted">
+          Wenn wir nur eine Sache wirklich gut bauen, dann ist es WhatsApp + QR Intake mit AI-Normalisierung und Cluster-Dashboard.
+          Das schafft sofort Sichtbarkeit über heute unsichtbare operative Probleme, ohne dass sich Feldmitarbeiter stark umgewöhnen müssen.
+        </p>
+        <ul class="clean">
+          <li>Erster Test: 5 bis 10 Techniker an 2 Standorten</li>
+          <li>Erfolgsmessung: sichtbare Fälle, weniger Doppelmeldungen, schnellere Reorders</li>
+          <li>Nächste Woche Mehrwert: täglicher Digest für Operations und Management</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const summary = [
+      { label: "Offene Meldungen", value: "9", detail: "QR, WhatsApp und App zusammengeführt" },
+      { label: "Kritische Fälle", value: "2", detail: "Sofortige Aktion für Power- und Ausfallthemen" },
+      { label: "Gebündelte Nachbestellungen", value: "23", detail: "Teile über Standorte hinweg verdichtet" },
+      { label: "Aktive Standorte", value: "3", detail: "Kundenüberblick für Pilotphase" }
+    ];
+
+    const reports = [
+      ["Sparkle Facilities / Cologne HQ", "Pads worn out, reorder nötig", "Ralf M.", "QR", "medium", "open"],
+      ["MediClean / Bonn Klinikverbund", "Batteriewarnung, Robot stoppt", "Thomas B.", "App", "critical", "triaged"],
+      ["RetailShine / Dusseldorf Arcaden", "Trash flap blockiert", "Julia S.", "WhatsApp", "high", "open"],
+      ["Sparkle Facilities / Cologne HQ", "Wasserstreifen nach Lobby-Run", "Aylin K.", "WhatsApp", "high", "open"],
+      ["MediClean / Bonn Klinikverbund", "Detergent refill fehlt", "Thomas B.", "QR", "low", "ordered"]
+    ];
+
+    const clusters = [
+      {
+        title: "Sparkle Facilities - consumable_reorder",
+        priority: "medium",
+        body: "3 Meldungen, 17 Einheiten, gleiche Route. Empfehlung: heute als Sammelbestellung rausgeben."
+      },
+      {
+        title: "MediClean - battery_or_power_issue",
+        priority: "critical",
+        body: "2 Meldungen auf FML-X200. Empfehlung: Dock und Batterie sofort prüfen, SLA-Risiko hoch."
+      },
+      {
+        title: "RetailShine - mechanical_blockage",
+        priority: "high",
+        body: "2 wiederkehrende Fälle an Eingangsrobotern. Empfehlung: Hinge-Kit und Standortursache gemeinsam bearbeiten."
+      }
+    ];
+
+    const statsEl = document.getElementById("stats");
+    summary.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "stat";
+      card.innerHTML = `<div class="label">${item.label}</div><div class="value">${item.value}</div><div class="detail">${item.detail}</div>`;
+      statsEl.appendChild(card);
+    });
+
+    const bodyEl = document.getElementById("reports-body");
+    reports.forEach(row => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${row[0]}</td>
+        <td>${row[1]}</td>
+        <td>${row[2]}</td>
+        <td>${row[3]}</td>
+        <td><span class="pill ${row[4]}">${row[4]}</span></td>
+        <td>${row[5]}</td>
+      `;
+      bodyEl.appendChild(tr);
+    });
+
+    const clustersEl = document.getElementById("clusters");
+    clusters.forEach(cluster => {
+      const div = document.createElement("div");
+      div.className = "cluster";
+      div.style.marginBottom = "12px";
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+          <h3>${cluster.title}</h3>
+          <span class="pill ${cluster.priority}">${cluster.priority}</span>
+        </div>
+        <p class="muted">${cluster.body}</p>
+      `;
+      clustersEl.appendChild(div);
+    });
+  </script>
+</body>
+</html>

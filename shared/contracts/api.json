@@ -1,0 +1,75 @@
+{
+  "name": "Hackathon API Contract",
+  "version": "1.0",
+  "base_url": "http://localhost:8000",
+  "endpoints": {
+    "GET /api/health": {
+      "description": "Health check",
+      "response": { "status": "ok", "timestamp": "ISO8601" }
+    },
+    "GET /api/robots": {
+      "description": "List all robots with status",
+      "response": [
+        {
+          "id": "string",
+          "model": "string",
+          "status": "active | maintenance | offline",
+          "deployment_id": "string",
+          "industry": "string",
+          "location": "string",
+          "uptime_percent": "number",
+          "last_maintenance": "ISO8601"
+        }
+      ]
+    },
+    "GET /api/deployments": {
+      "description": "List all deployments",
+      "response": [
+        {
+          "id": "string",
+          "client_name": "string",
+          "industry": "string",
+          "location": "string",
+          "robot_count": "number",
+          "start_date": "ISO8601",
+          "status": "active | planned | completed"
+        }
+      ]
+    },
+    "GET /api/analytics/fleet": {
+      "description": "Fleet-wide analytics summary",
+      "response": {
+        "total_robots": "number",
+        "active_robots": "number",
+        "avg_uptime": "number",
+        "incidents_this_month": "number",
+        "maintenance_due": "number",
+        "industries_served": "number"
+      }
+    },
+    "POST /api/agent/chat": {
+      "description": "Chat with AI agent",
+      "request": {
+        "message": "string",
+        "context": "gtm | operations | general"
+      },
+      "response": {
+        "reply": "string",
+        "actions_taken": ["string"],
+        "suggestions": ["string"]
+      }
+    },
+    "GET /api/maintenance/predictions": {
+      "description": "Predictive maintenance alerts",
+      "response": [
+        {
+          "robot_id": "string",
+          "prediction": "string",
+          "confidence": "number",
+          "recommended_action": "string",
+          "urgency": "low | medium | high | critical"
+        }
+      ]
+    }
+  }
+}

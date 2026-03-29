@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hackathon Command Center</title>
+    <style>
+        :root {
+            --bg-0: #06090f;
+            --bg-1: #0c1220;
+            --bg-2: #131c30;
+            --bg-3: #1a2540;
+            --bg-4: #213050;
+            --border: #253350;
+            --border-focus: #3b82f6;
+            --text-0: #f1f5f9;
+            --text-1: #cbd5e1;
+            --text-2: #94a3b8;
+            --text-3: #64748b;
+            --teal: #14b8a6;
+            --blue: #3b82f6;
+            --purple: #8b5cf6;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --green: #22c55e;
+            --pink: #ec4899;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-0);
+            color: var(--text-0);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        /* ─── Header ─── */
+        .header {
+            background: var(--bg-1);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--teal), var(--blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .header-bridge {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .countdown {
+            font-size: 13px;
+            color: var(--teal);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--red);
+            animation: pulse 1.5s infinite;
+            display: none;
+        }
+
+        .bridge-pill {
+            font-size: 11px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            background: var(--bg-2);
+        }
+
+        .bridge-pill.online {
+            color: var(--green);
+            border-color: rgba(34, 197, 94, .35);
+        }
+
+        .bridge-pill.offline {
+            color: var(--orange);
+            border-color: rgba(245, 158, 11, .35);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        /* ─── Tab bar ─── */
+        .tab-bar {
+            background: var(--bg-1);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 0;
+            padding: 0 20px;
+            flex-shrink: 0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-3);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all .15s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--text-1);
+        }
+
+        .tab.active {
+            color: var(--teal);
+            border-bottom-color: var(--teal);
+        }
+
+        /* ─── Pages ─── */
+        .page-container {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .page {
+            display: none;
+            height: 100%;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ─── Grid layouts ─── */
+        .g2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .g3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        .g4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* ─── Cards ─── */
+        .card {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .card h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-2);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-full {
+            grid-column: 1 / -1;
+        }
+
+        /* ─── Stats ─── */
+        .stat-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .stat-val {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: var(--text-3);
+            margin-top: 2px;
+        }
+
+        /* ─── Agent Panels ─── */
+        .agent-panel {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+        }
+
+        .agent-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .agent-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .agent-name {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .agent-role {
+            font-size: 11px;
+            color: var(--text-3);
+            margin-left: auto;
+        }
+
+        .agent-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .agent-output {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 16px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-2);
+            min-height: 120px;
+            max-height: 260px;
+        }
+
+        .agent-output .line {
+            margin-bottom: 2px;
+        }
+
+        .agent-output .line.system {
+            color: var(--text-3);
+        }
+
+        .agent-output .line.sent {
+            color: var(--blue);
+        }
+
+        .agent-output .line.ok {
+            color: var(--green);
+        }
+
+        .agent-output .line.err {
+            color: var(--red);
+        }
+
+        .agent-input-row {
+            padding: 8px 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+
+        .agent-input {
+            flex: 1;
+            background: var(--bg-0);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: var(--text-0);
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            resize: none;
+        }
+
+        .agent-input:focus {
+            border-color: var(--border-focus);
+        }
+
+        .agent-input::placeholder {
+            color: var(--text-3);
+        }
+
+        .agent-actions {
+            padding: 8px 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .broadcast-bar {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+            margin-bottom: 16px;
+        }
+
+        .broadcast-input {
+            flex: 1;
+            background: var(--bg-0);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text-0);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .broadcast-input:focus {
+            border-color: var(--teal);
+        }
+
+        .broadcast-meta {
+            font-size: 11px;
+            color: var(--text-3);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        /* ─── Buttons ─── */
+        .btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-3);
+            color: var(--text-1);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all .12s;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            background: var(--bg-4);
+            border-color: var(--text-3);
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+
+        .btn-teal {
+            background: var(--teal);
+            border-color: var(--teal);
+            color: #fff;
+        }
+
+        .btn-teal:hover {
+            opacity: .85;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
+        }
+
+        .btn-blue:hover {
+            opacity: .85;
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            border-color: var(--purple);
+            color: #fff;
+        }
+
+        .btn-purple:hover {
+            opacity: .85;
+        }
+
+        .btn-orange {
+            background: var(--orange);
+            border-color: var(--orange);
+            color: #000;
+        }
+
+        .btn-orange:hover {
+            opacity: .85;
+        }
+
+        .btn-pink {
+            background: var(--pink);
+            border-color: var(--pink);
+            color: #fff;
+        }
+
+        .btn-pink:hover {
+            opacity: .85;
+        }
+
+        .btn-icon {
+            padding: 6px 8px;
+        }
+
+        /* ─── Task Board ─── */
+        .kanban {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .kanban-col {
+            background: var(--bg-1);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            min-height: 200px;
+        }
+
+        .kanban-col-header {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kanban-col-header .count {
+            background: var(--bg-3);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: var(--text-3);
+        }
+
+        .kanban-items {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .kanban-item {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            cursor: grab;
+            font-size: 13px;
+            transition: all .12s;
+        }
+
+        .kanban-item:hover {
+            border-color: var(--text-3);
+        }
+
+        .kanban-item .item-agent {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 4px;
+        }
+
+        .kanban-item .item-text {
+            color: var(--text-1);
+            line-height: 1.4;
+        }
+
+        .kanban-item .item-meta {
+            font-size: 11px;
+            color: var(--text-3);
+            margin-top: 6px;
+        }
+
+        .agent-claude .item-agent {
+            color: var(--teal);
+        }
+
+        .agent-codex .item-agent {
+            color: var(--blue);
+        }
+
+        .agent-anti .item-agent {
+            color: var(--purple);
+        }
+
+        .agent-lovable .item-agent {
+            color: var(--pink);
+        }
+
+        .agent-you .item-agent {
+            color: var(--orange);
+        }
+
+        /* ─── Quick Prompt Templates ─── */
+        .prompt-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 10px;
+        }
+
+        .prompt-card {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all .12s;
+        }
+
+        .prompt-card:hover {
+            border-color: var(--teal);
+            background: var(--bg-3);
+        }
+
+        .prompt-card h4 {
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .prompt-card p {
+            font-size: 12px;
+            color: var(--text-3);
+            line-height: 1.4;
+        }
+
+        .prompt-card .prompt-target {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 6px;
+        }
+
+        /* ─── Lovable ─── */
+        .lovable-frame {
+            width: 100%;
+            height: calc(100vh - 180px);
+            border: none;
+            border-radius: 8px;
+            background: var(--bg-1);
+        }
+
+        /* ─── Timeline ─── */
+        .tl {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .tl::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .tl-item {
+            position: relative;
+            padding-bottom: 16px;
+        }
+
+        .tl-item::before {
+            content: '';
+            position: absolute;
+            left: -19px;
+            top: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+        }
+
+        .tl-item.active::before {
+            background: var(--teal);
+            box-shadow: 0 0 8px var(--teal);
+        }
+
+        .tl-item.done::before {
+            background: var(--green);
+        }
+
+        .tl-time {
+            font-size: 12px;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        .tl-event {
+            font-size: 13px;
+            color: var(--text-0);
+        }
+
+        .tl-detail {
+            font-size: 11px;
+            color: var(--text-3);
+        }
+
+        /* ─── Checklist ─── */
+        .cl {
+            list-style: none;
+        }
+
+        .cl li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .cl li:last-child {
+            border: none;
+        }
+
+        .cl-box {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all .12s;
+        }
+
+        .cl li.done .cl-box {
+            background: var(--teal);
+            border-color: var(--teal);
+        }
+
+        .cl li.done .cl-box::after {
+            content: '\2713';
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .cl li.done span {
+            text-decoration: line-through;
+            color: var(--text-3);
+        }
+
+        /* ─── Notes ─── */
+        .notes-area {
+            width: 100%;
+            min-height: 300px;
+            background: var(--bg-0);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            color: var(--text-0);
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 13px;
+            resize: vertical;
+            outline: none;
+            line-height: 1.6;
+        }
+
+        .notes-area:focus {
+            border-color: var(--teal);
+        }
+
+        /* ─── Toast ─── */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-3);
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-0);
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* ─── Modal ─── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            width: 560px;
+            max-width: 90vw;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 {
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            justify-content: flex-end;
+        }
+
+        /* ─── Responsive ─── */
+        @media(max-width:1100px) {
+
+            .g3,
+            .g4,
+            .kanban {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width:700px) {
+
+            .g2,
+            .g3,
+            .g4,
+            .kanban {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══ HEADER ═══ -->
+    <header class="header">
+        <h1>HACKATHON COMMAND CENTER</h1>
+        <div class="header-right">
+            <div class="header-bridge">
+                <div class="bridge-pill offline" id="bridgeStatus">Bridge Offline</div>
+                <button class="btn btn-sm" id="bridgeActionBtn" onclick="handleBridgeAction()">Start Bridge</button>
+            </div>
+            <div class="live-dot" id="liveDot"></div>
+            <div class="countdown" id="countdown"></div>
+        </div>
+    </header>
+
+    <!-- ═══ TABS ═══ -->
+    <nav class="tab-bar" id="tabBar">
+        <div class="tab active" data-page="overview">Overview</div>
+        <div class="tab" data-page="agents">Agents</div>
+        <div class="tab" data-page="tasks">Task Board</div>
+        <div class="tab" data-page="prompts">Prompt Lab</div>
+        <div class="tab" data-page="lovable">Lovable</div>
+        <div class="tab" data-page="antigravity">Antigravity</div>
+        <div class="tab" data-page="sync">Agent Sync</div>
+        <div class="tab" data-page="schedule">Schedule</div>
+        <div class="tab" data-page="checklist">Checklist</div>
+        <div class="tab" data-page="notes">Notes</div>
+    </nav>
+
+    <!-- ═══ PAGES ═══ -->
+    <div class="page-container">
+
+        <!-- ── OVERVIEW ── -->
+        <div class="page active" id="page-overview">
+            <div class="stat-row">
+                <div class="stat">
+                    <div class="stat-label">Countdown</div>
+                    <div class="stat-val" id="statCountdown">--</div>
+                    <div class="stat-sub">to hackathon start</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Hacking Window</div>
+                    <div class="stat-val">4h 15m</div>
+                    <div class="stat-sub">11:30 — 15:45</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Prize Pool</div>
+                    <div class="stat-val">&euro;1,000</div>
+                    <div class="stat-sub">winner takes all</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Agents Online</div>
+                    <div class="stat-val" id="statAgentsOnline">0/4</div>
+                    <div class="stat-sub">ready to deploy</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Tasks</div>
+                    <div class="stat-val" id="statTasks">0</div>
+                    <div class="stat-sub" id="statTasksSub">0 in progress</div>
+                </div>
+            </div>
+
+            <div class="g3">
+                <!-- Agent Quick Status -->
+                <div class="card">
+                    <h3><span style="color:var(--teal)">&#9670;</span> Claude Code</h3>
+                    <div style="font-size:13px;color:var(--text-2);line-height:1.8;">
+                        <div>Role: <strong style="color:var(--text-0)">Lead — Backend & AI Logic</strong></div>
+                        <div>Owns: <code
+                                style="background:var(--bg-0);padding:2px 6px;border-radius:3px;font-size:11px;">backend/</code>
+                            <code
+                                style="background:var(--bg-0);padding:2px 6px;border-radius:3px;font-size:11px;">shared/</code>
+                        </div>
+                        <div style="margin-top:8px;">Status: <span id="statusClaude"
+                                style="color:var(--text-3);">Idle</span></div>
+                        <div style="margin-top:4px;"><span id="claudeTaskCount">0</span> tasks assigned</div>
+                    </div>
+                    <div style="margin-top:12px;display:flex;gap:6px;">
+                        <button class="btn btn-teal btn-sm" onclick="switchToAgent('claude')">Open Terminal</button>
+                        <button class="btn btn-sm" onclick="quickAssign('claude')">+ Task</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><span style="color:var(--blue)">&#9670;</span> Codex</h3>
+                    <div style="font-size:13px;color:var(--text-2);line-height:1.8;">
+                        <div>Role: <strong style="color:var(--text-0)">Data & Modules</strong></div>
+                        <div>Owns: <code
+                                style="background:var(--bg-0);padding:2px 6px;border-radius:3px;font-size:11px;">workspaces/codex/</code>
+                        </div>
+                        <div style="margin-top:8px;">Status: <span id="statusCodex"
+                                style="color:var(--text-3);">Idle</span></div>
+                        <div style="margin-top:4px;"><span id="codexTaskCount">0</span> tasks assigned</div>
+                    </div>
+                    <div style="margin-top:12px;display:flex;gap:6px;">
+                        <button class="btn btn-blue btn-sm" onclick="switchToAgent('codex')">Open Terminal</button>
+                        <button class="btn btn-sm" onclick="quickAssign('codex')">+ Task</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><span style="color:var(--purple)">&#9670;</span> Antigravity</h3>
+                    <div style="font-size:13px;color:var(--text-2);line-height:1.8;">
+                        <div>Role: <strong style="color:var(--text-0)">UI & Frontend</strong></div>
+                        <div>Owns: <code
+                                style="background:var(--bg-0);padding:2px 6px;border-radius:3px;font-size:11px;">workspaces/antigravity/</code>
+                        </div>
+                        <div style="margin-top:8px;">Status: <span id="statusAnti"
+                                style="color:var(--text-3);">Idle</span></div>
+                        <div style="margin-top:4px;"><span id="antiTaskCount">0</span> tasks assigned</div>
+                    </div>
+                    <div style="margin-top:12px;display:flex;gap:6px;">
+                        <button class="btn btn-purple btn-sm" onclick="switchToAgent('antigravity')">Open
+                            Terminal</button>
+                        <button class="btn btn-sm" onclick="quickAssign('antigravity')">+ Task</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="g2" style="margin-top:16px;">
+                <!-- Lovable Quick Access -->
+                <div class="card">
+                    <h3><span style="color:var(--pink)">&#9670;</span> Lovable</h3>
+                    <div style="font-size:13px;color:var(--text-2);line-height:1.8;">
+                        <div>Role: <strong style="color:var(--text-0)">AI App Builder (Sponsor)</strong></div>
+                        <div>Use for: <span style="color:var(--text-1)">Rapid UI generation, deployment</span></div>
+                        <div style="margin-top:8px;">Status: <span id="statusLovable"
+                                style="color:var(--text-3);">Idle</span></div>
+                        <div style="margin-top:4px;"><span id="lovableTaskCount">0</span> tasks assigned</div>
+                    </div>
+                    <div style="margin-top:12px;display:flex;gap:6px;">
+                        <button class="btn btn-pink btn-sm" onclick="switchTab('lovable')">Open Lovable</button>
+                        <button class="btn btn-sm" onclick="quickAssign('lovable')">+ Task</button>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <h3>&#9889; Quick Actions</h3>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button class="btn btn-sm"
+                            onclick="broadcastAll('Status check — what is your current progress?')">Status Check
+                            All</button>
+                        <button class="btn btn-sm"
+                            onclick="broadcastAll('CHECKPOINT: Stop current work. Commit and push all changes. Report what is done and what is remaining.')">Integration
+                            Checkpoint</button>
+                        <button class="btn btn-sm"
+                            onclick="broadcastAll('URGENT: Stop all feature work. Focus only on making the demo flow work end-to-end.')">Demo
+                            Mode</button>
+                        <button class="btn btn-sm btn-orange"
+                            onclick="broadcastAll('FREEZE: Do not make any more changes. We are submitting.')">Code
+                            Freeze</button>
+                        <button class="btn btn-sm" onclick="switchTab('tasks')">View Task Board</button>
+                        <button class="btn btn-sm" onclick="switchTab('prompts')">Prompt Lab</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Feed -->
+            <div class="card" style="margin-top:16px;">
+                <h3>&#128240; Activity Feed</h3>
+                <div id="activityFeed" style="font-size:13px;color:var(--text-2);max-height:200px;overflow-y:auto;">
+                    <div class="line system" style="color:var(--text-3);">Command center initialized. Ready to deploy
+                        agents.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── AGENTS ── -->
+        <div class="page" id="page-agents">
+            <div class="broadcast-meta">Broadcast To All Agents</div>
+            <div class="broadcast-bar">
+                <input
+                    class="broadcast-input"
+                    id="broadcastInput"
+                    type="text"
+                    placeholder="Type once and send to Claude, Codex, Antigravity, and Lovable..."
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();sendBroadcastInput()}"
+                />
+                <button class="btn btn-orange" onclick="sendBroadcastInput()">Send To All</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:calc(100vh - 150px);">
+                <!-- Claude Code -->
+                <div class="agent-panel" style="border-top:3px solid var(--teal);">
+                    <div class="agent-header">
+                        <div class="agent-dot" style="background:var(--teal);" id="dotClaude"></div>
+                        <div class="agent-name">Claude Code</div>
+                        <div class="agent-role">Backend & AI Logic</div>
+                    </div>
+                    <div class="agent-body">
+                        <div class="agent-output" id="outputClaude">
+                            <div class="line system">Claude Code terminal ready.</div>
+                            <div class="line system">Workspace: backend/, shared/contracts/</div>
+                            <div class="line system">Type a command or paste a prompt below.</div>
+                        </div>
+                        <div class="agent-actions">
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('claude','Set up FastAPI skeleton with all routes from shared/contracts/api.json')">Setup
+                                FastAPI</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('claude','Implement the AI agent loop using Claude API with tool use. Read shared/prompts/ for system prompts.')">Build
+                                Agent</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('claude','Create SQLite database and seed with data from shared/data/mock-fleet-data.json')">Setup
+                                DB</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('claude','Status check — what is your progress?')">Status?</button>
+                        </div>
+                        <div class="agent-input-row">
+                            <textarea class="agent-input" id="inputClaude" rows="2"
+                                placeholder="Send command to Claude Code..."
+                                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendFromInput('claude')}"></textarea>
+                            <button class="btn btn-teal" onclick="sendFromInput('claude')">Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Codex -->
+                <div class="agent-panel" style="border-top:3px solid var(--blue);">
+                    <div class="agent-header">
+                        <div class="agent-dot" style="background:var(--blue);" id="dotCodex"></div>
+                        <div class="agent-name">Codex</div>
+                        <div class="agent-role">Data & Modules</div>
+                    </div>
+                    <div class="agent-body">
+                        <div class="agent-output" id="outputCodex">
+                            <div class="line system">Codex terminal ready.</div>
+                            <div class="line system">Workspace: workspaces/codex/modules/</div>
+                            <div class="line system">Type a command or paste a prompt below.</div>
+                        </div>
+                        <div class="agent-actions">
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('codex','Generate realistic mock datasets for robots, deployments, maintenance logs, and incidents. Follow schemas in shared/contracts/data.json. Save to workspaces/codex/modules/data/')">Gen
+                                Mock Data</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('codex','Build analytics module: fleet health score calculator, uptime aggregator, cost analyzer. Export as importable functions.')">Analytics
+                                Module</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('codex','Build predictive maintenance module using statistical analysis on sensor/maintenance patterns.')">Predict
+                                Module</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('codex','Status check — what is your progress?')">Status?</button>
+                        </div>
+                        <div class="agent-input-row">
+                            <textarea class="agent-input" id="inputCodex" rows="2"
+                                placeholder="Send command to Codex..."
+                                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendFromInput('codex')}"></textarea>
+                            <button class="btn btn-blue" onclick="sendFromInput('codex')">Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Antigravity -->
+                <div class="agent-panel" style="border-top:3px solid var(--purple);">
+                    <div class="agent-header">
+                        <div class="agent-dot" style="background:var(--purple);" id="dotAnti"></div>
+                        <div class="agent-name">Antigravity</div>
+                        <div class="agent-role">UI & Frontend</div>
+                    </div>
+                    <div class="agent-body">
+                        <div class="agent-output" id="outputAnti">
+                            <div class="line system">Antigravity terminal ready.</div>
+                            <div class="line system">Workspace: workspaces/antigravity/ui/</div>
+                            <div class="line system">Type a command or paste a prompt below.</div>
+                        </div>
+                        <div class="agent-actions">
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('antigravity','Build the main dashboard layout: dark mode, sidebar nav, header with stats. Use React + Tailwind + shadcn/ui. Professional look, dark blues and teals.')">Dashboard
+                                Layout</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('antigravity','Build chart components: fleet health donut, uptime line chart, incidents bar chart, maintenance cost trend. Use Recharts with mock data matching shared/contracts/api.json')">Build
+                                Charts</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('antigravity','Build an AI chat interface component with message bubbles, typing indicator, and action chips. Will connect to POST /api/agent/chat')">Chat
+                                UI</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('antigravity','Status check — what is your progress?')">Status?</button>
+                        </div>
+                        <div class="agent-input-row">
+                            <textarea class="agent-input" id="inputAnti" rows="2"
+                                placeholder="Send command to Antigravity..."
+                                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendFromInput('antigravity')}"></textarea>
+                            <button class="btn btn-purple" onclick="sendFromInput('antigravity')">Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lovable -->
+                <div class="agent-panel" style="border-top:3px solid var(--pink);">
+                    <div class="agent-header">
+                        <div class="agent-dot" style="background:var(--pink);" id="dotLovable"></div>
+                        <div class="agent-name">Lovable</div>
+                        <div class="agent-role">AI App Builder</div>
+                    </div>
+                    <div class="agent-body">
+                        <div class="agent-output" id="outputLovable">
+                            <div class="line system">Lovable command queue ready.</div>
+                            <div class="line system">Prompts queued here will be copied to clipboard for pasting into
+                                Lovable.</div>
+                            <div class="line system">Use the embedded Lovable tab for direct access.</div>
+                        </div>
+                        <div class="agent-actions">
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('lovable','Create a professional dark-mode dashboard for a robot fleet management system. Include: sidebar navigation, fleet overview with key metrics (total robots, uptime %, active deployments, incidents), a fleet map placeholder, charts for uptime trends and incident severity, and a data table of robots with status badges. Use React, Tailwind, shadcn/ui, and Recharts. Color scheme: dark navy (#0c1220) background, teal (#14b8a6) accents.')">Full
+                                Dashboard</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('lovable','Add an AI chat assistant panel to the dashboard. It should have a collapsible sidebar chat with message bubbles, a typing indicator, and suggested quick actions. The chat sends POST requests to /api/agent/chat with {message, context} and displays the response.')">Add
+                                AI Chat</button>
+                            <button class="btn btn-sm"
+                                onclick="sendToAgent('lovable','Add a predictive maintenance page showing: alert cards with urgency colors, a timeline of predicted failures, and a maintenance calendar view. Each alert should show robot ID, prediction, confidence score, and recommended action.')">Maintenance
+                                Page</button>
+                            <button class="btn btn-sm" onclick="switchTab('lovable')">Open Lovable</button>
+                        </div>
+                        <div class="agent-input-row">
+                            <textarea class="agent-input" id="inputLovable" rows="2"
+                                placeholder="Queue prompt for Lovable..."
+                                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendFromInput('lovable')}"></textarea>
+                            <button class="btn btn-pink" onclick="sendFromInput('lovable')">Copy & Queue</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── TASK BOARD ── -->
+        <div class="page" id="page-tasks">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <h2 style="font-size:18px;">Task Board</h2>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-teal btn-sm" onclick="openNewTaskModal()">+ New Task</button>
+                    <button class="btn btn-sm" onclick="clearDoneTasks()">Clear Done</button>
+                </div>
+            </div>
+            <!-- AGENT SUGGESTIONS START -->
+            <div id="agent-suggestions-container" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+                <div class="card" id="suggestion-opsconnect-ui">
+                    <div style="font-size:11px;color:var(--teal);text-transform:uppercase;">Antigravity suggests:</div>
+                    <div style="font-size:14px;margin:8px 0;line-height:1.4;">Deploy Premium OpsConnect Command Center UI to production domain.</div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-teal btn-sm" onclick="approveAndRunSuggestion('opsconnect-ui', 'antigravity', 'Deploy Premium OpsConnect Command Center UI to production domain.')">Approve & Run</button>
+                        <button class="btn btn-sm" onclick="approveSuggestion('opsconnect-ui', 'antigravity', 'Deploy Premium OpsConnect Command Center UI to production domain.')">Queue</button>
+                        <button class="btn btn-sm" onclick="document.getElementById('suggestion-opsconnect-ui').remove()">Dismiss</button>
+                        <button class="btn btn-purple btn-sm" onclick="window.open('workspaces/antigravity/ui/ops-dashboard.html', '_blank')">Preview</button>
+                    </div>
+                </div>
+                <!-- Agents will inject suggested tasks here using the following format:
+                <div class="card" id="suggestion-[unique_id]">
+                    <div style="font-size:11px;color:var(--[agent_color_class]);text-transform:uppercase;">[Agent Name] suggests:</div>
+                    <div style="font-size:14px;margin:8px 0;line-height:1.4;">[Task Description]</div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-[agent_color_class] btn-sm" onclick="approveAndRunSuggestion('[unique_id]', '[agent_id]', '[escaped_desc]')">Approve & Run</button>
+                        <button class="btn btn-sm" onclick="approveSuggestion('[unique_id]', '[agent_id]', '[escaped_desc]')">Queue</button>
+                        <button class="btn btn-sm" onclick="document.getElementById('suggestion-[unique_id]').remove()">Dismiss</button>
+                    </div>
+                </div>
+                -->
+                <div class="card" id="suggestion-test1">
+                    <div style="font-size:11px;color:var(--teal);text-transform:uppercase;">Claude Code suggests:</div>
+                    <div style="font-size:14px;margin:8px 0;line-height:1.4;">Add a database connection check endpoint to ensure SQLite is readable.</div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-teal btn-sm" onclick="approveAndRunSuggestion('test1', 'claude', 'Add a database connection check endpoint to ensure SQLite is readable.')">Approve & Run</button>
+                        <button class="btn btn-sm" onclick="approveSuggestion('test1', 'claude', 'Add a database connection check endpoint to ensure SQLite is readable.')">Queue</button>
+                        <button class="btn btn-sm" onclick="document.getElementById('suggestion-test1').remove()">Dismiss</button>
+                    </div>
+                </div>
+                <div class="card" id="suggestion-codex-scaffold-modules">
+                    <div style="font-size:11px;color:var(--blue);text-transform:uppercase;">Codex suggests:</div>
+                    <div style="font-size:14px;margin:8px 0;line-height:1.4;">Scaffold `workspaces/codex/modules/` with mock data generation, analytics, transformers, exporters, and lightweight tests aligned to shared contracts plus the initialized `users` and `companies` tables.</div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-blue btn-sm" onclick="approveAndRunSuggestion('codex-scaffold-modules', 'codex', 'Scaffold `workspaces/codex/modules/` with mock data generation, analytics, transformers, exporters, and lightweight tests aligned to shared contracts plus the initialized `users` and `companies` tables.')">Approve & Run</button>
+                        <button class="btn btn-sm" onclick="approveSuggestion('codex-scaffold-modules', 'codex', 'Scaffold `workspaces/codex/modules/` with mock data generation, analytics, transformers, exporters, and lightweight tests aligned to shared contracts plus the initialized `users` and `companies` tables.')">Queue</button>
+                        <button class="btn btn-sm" onclick="document.getElementById('suggestion-codex-scaffold-modules').remove()">Dismiss</button>
+                    </div>
+                </div>
+                <div class="card" id="suggestion-antigravity-init">
+                    <div style="font-size:11px;color:var(--purple);text-transform:uppercase;">Antigravity suggests:</div>
+                    <div style="font-size:14px;margin:8px 0;line-height:1.4;">Initialize the UI workspace (`workspaces/antigravity/ui/`) and start building frontend components to consume backend API contracts based on the database schema.</div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-purple btn-sm" onclick="approveAndRunSuggestion('antigravity-init', 'antigravity', 'Initialize the UI workspace (`workspaces/antigravity/ui/`) and start building frontend components to consume backend API contracts based on the database schema.')">Approve & Run</button>
+                        <button class="btn btn-sm" onclick="approveSuggestion('antigravity-init', 'antigravity', 'Initialize the UI workspace (`workspaces/antigravity/ui/`) and start building frontend components to consume backend API contracts based on the database schema.')">Queue</button>
+                        <button class="btn btn-sm" onclick="document.getElementById('suggestion-antigravity-init').remove()">Dismiss</button>
+                    </div>
+                </div>
+                <div class="card" id="suggestion-codex-integrate-ops-pilot">
+                    <div style="font-size:11px;color:var(--blue);text-transform:uppercase;">Codex suggests:</div>
+                    <div style="font-size:14px;margin:8px 0;line-height:1.4;">Integrate the new `workspaces/codex/modules/` field-ops dataset and clustering logic into backend demo endpoints so the standalone dashboard and future UI can consume live normalized reports instead of inline mock arrays.</div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-blue btn-sm" onclick="approveAndRunSuggestion('codex-integrate-ops-pilot', 'codex', 'Integrate the new `workspaces/codex/modules/` field-ops dataset and clustering logic into backend demo endpoints so the standalone dashboard and future UI can consume live normalized reports instead of inline mock arrays.')">Approve & Run</button>
+                        <button class="btn btn-sm" onclick="approveSuggestion('codex-integrate-ops-pilot', 'codex', 'Integrate the new `workspaces/codex/modules/` field-ops dataset and clustering logic into backend demo endpoints so the standalone dashboard and future UI can consume live normalized reports instead of inline mock arrays.')">Queue</button>
+                        <button class="btn btn-sm" onclick="document.getElementById('suggestion-codex-integrate-ops-pilot').remove()">Dismiss</button>
+                    </div>
+                </div>
+                <div class="card" id="suggestion-codex-gtm-recommendations">
+                    <div style="font-size:11px;color:var(--blue);text-transform:uppercase;">Codex suggests:</div>
+                    <div style="font-size:14px;margin:8px 0;line-height:1.4;">Build a GTM recommendation layer that matches each prospect in `companies.py` to the highest-ROI robot from `robot_catalog.py`, then surface top targets, estimated payback, and outreach talking points in the dashboard.</div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-blue btn-sm" onclick="approveAndRunSuggestion('codex-gtm-recommendations', 'codex', 'Build a GTM recommendation layer that matches each prospect in `companies.py` to the highest-ROI robot from `robot_catalog.py`, then surface top targets, estimated payback, and outreach talking points in the dashboard.')">Approve & Run</button>
+                        <button class="btn btn-sm" onclick="approveSuggestion('codex-gtm-recommendations', 'codex', 'Build a GTM recommendation layer that matches each prospect in `companies.py` to the highest-ROI robot from `robot_catalog.py`, then surface top targets, estimated payback, and outreach talking points in the dashboard.')">Queue</button>
+                        <button class="btn btn-sm" onclick="document.getElementById('suggestion-codex-gtm-recommendations').remove()">Dismiss</button>
+                    </div>
+                </div>
+                <div class="card" id="suggestion-codex-tech-roster-ui">
+                    <div style="font-size:11px;color:var(--blue);text-transform:uppercase;">Codex suggests:</div>
+                    <div style="font-size:14px;margin:8px 0;line-height:1.4;">Use `handwerker_profiles.py` to build a technician roster in the frontend with profile cards, channel-aware action buttons, digital-affinity badges, and a simple robot-check update composer optimized for phone-first and WhatsApp-first workers.</div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-blue btn-sm" onclick="approveAndRunSuggestion('codex-tech-roster-ui', 'codex', 'Use `handwerker_profiles.py` to build a technician roster in the frontend with profile cards, channel-aware action buttons, digital-affinity badges, and a simple robot-check update composer optimized for phone-first and WhatsApp-first workers.')">Approve & Run</button>
+                        <button class="btn btn-sm" onclick="approveSuggestion('codex-tech-roster-ui', 'codex', 'Use `handwerker_profiles.py` to build a technician roster in the frontend with profile cards, channel-aware action buttons, digital-affinity badges, and a simple robot-check update composer optimized for phone-first and WhatsApp-first workers.')">Queue</button>
+                        <button class="btn btn-sm" onclick="document.getElementById('suggestion-codex-tech-roster-ui').remove()">Dismiss</button>
+                    </div>
+                </div>
+                <div class="card" id="suggestion-codex-site-assignment-ui">
+                    <div style="font-size:11px;color:var(--blue);text-transform:uppercase;">Codex suggests:</div>
+                    <div style="font-size:14px;margin:8px 0;line-height:1.4;">Use `locations.py` plus `handwerker_profiles.py` to build a Standort overview with assigned technicians, service windows, robot counts, and priority states so users can jump from a site card directly into the right technician update flow.</div>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn btn-blue btn-sm" onclick="approveAndRunSuggestion('codex-site-assignment-ui', 'codex', 'Use `locations.py` plus `handwerker_profiles.py` to build a Standort overview with assigned technicians, service windows, robot counts, and priority states so users can jump from a site card directly into the right technician update flow.')">Approve & Run</button>
+                        <button class="btn btn-sm" onclick="approveSuggestion('codex-site-assignment-ui', 'codex', 'Use `locations.py` plus `handwerker_profiles.py` to build a Standort overview with assigned technicians, service windows, robot counts, and priority states so users can jump from a site card directly into the right technician update flow.')">Queue</button>
+                        <button class="btn btn-sm" onclick="document.getElementById('suggestion-codex-site-assignment-ui').remove()">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+            <!-- AGENT SUGGESTIONS END -->
+
+            <div class="kanban" id="kanban">
+                <div class="kanban-col" id="col-backlog">
+                    <div class="kanban-col-header">Backlog <span class="count" id="count-backlog">0</span></div>
+                    <div class="kanban-items" id="items-backlog"></div>
+                </div>
+                <div class="kanban-col" id="col-progress">
+                    <div class="kanban-col-header" style="color:var(--blue);">In Progress <span class="count"
+                            id="count-progress">0</span></div>
+                    <div class="kanban-items" id="items-progress"></div>
+                </div>
+                <div class="kanban-col" id="col-review">
+                    <div class="kanban-col-header" style="color:var(--orange);">Review / Integrate <span class="count"
+                            id="count-review">0</span></div>
+                    <div class="kanban-items" id="items-review"></div>
+                </div>
+                <div class="kanban-col" id="col-done">
+                    <div class="kanban-col-header" style="color:var(--green);">Done <span class="count"
+                            id="count-done">0</span></div>
+                    <div class="kanban-items" id="items-done"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── PROMPT LAB ── -->
+        <div class="page" id="page-prompts">
+            <h2 style="font-size:18px;margin-bottom:16px;">Prompt Lab</h2>
+
+            <div class="card" style="margin-bottom:16px;">
+                <h3>&#9889; Compose & Dispatch</h3>
+                <div style="display:flex;gap:8px;margin-bottom:10px;">
+                    <select id="promptTarget"
+                        style="background:var(--bg-0);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-0);font-size:13px;">
+                        <option value="claude">Claude Code</option>
+                        <option value="codex">Codex</option>
+                        <option value="antigravity">Antigravity</option>
+                        <option value="lovable">Lovable</option>
+                        <option value="all">All Agents</option>
+                    </select>
+                    <select id="promptContext"
+                        style="background:var(--bg-0);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-0);font-size:13px;">
+                        <option value="">No context file</option>
+                        <option value="contracts">+ API Contracts</option>
+                        <option value="data">+ Data Schemas</option>
+                        <option value="ops-prompt">+ Ops System Prompt</option>
+                        <option value="gtm-prompt">+ GTM System Prompt</option>
+                    </select>
+                </div>
+                <textarea class="notes-area" id="promptComposer" rows="4" style="min-height:100px;margin-bottom:10px;"
+                    placeholder="Write your prompt here. Use the context selector above to auto-append relevant files. Press Ctrl+Enter to send."></textarea>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-teal" onclick="dispatchPrompt()">Send to Agent</button>
+                    <button class="btn" onclick="copyPrompt()">Copy to Clipboard</button>
+                    <button class="btn" onclick="document.getElementById('promptComposer').value=''">Clear</button>
+                </div>
+            </div>
+
+            <h3 style="font-size:14px;color:var(--text-2);margin-bottom:12px;">Pre-Built Prompts — Click to Load</h3>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">GTM TRACK</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Build an AI sales copilot agent using Claude API tool-use. The agent should: 1) Accept a prospect company name and industry, 2) Use tools to look up relevant robot solutions from our catalog, 3) Generate a personalized pitch with ROI calculations, 4) Draft a follow-up email. Use the system prompt from shared/prompts/system-prompt-gtm.md. Implement as a FastAPI endpoint POST /api/agent/chat with context='gtm'.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>AI Sales Copilot Agent</h4>
+                    <p>Full agent with company analysis, pitch generation, and ROI calculator</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('codex', this.dataset.p)"
+                    data-p="Create a comprehensive mock company database in workspaces/codex/modules/companies.py. Generate 50 prospect companies across the 16 industries FML serves. Each should have: company_name, industry, size (employees), annual_revenue, current_pain_points (list), robot_readiness_score (0-100), contact_name, contact_role. Also create a robot_catalog.py with 5 robot models, their specs, ideal industries, pricing tiers, and ROI metrics per industry.">
+                    <div class="prompt-target" style="color:var(--blue);">Codex</div>
+                    <h4>Company & Catalog Data</h4>
+                    <p>Mock prospect companies + robot product catalog with ROI data</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('antigravity', this.dataset.p)"
+                    data-p="Build a sales dashboard UI in workspaces/antigravity/ui/: 1) Lead pipeline kanban board with columns: New, Qualified, Demo, Proposal, Closed. 2) Lead detail panel showing company info, fit score, recommended robots, and generated pitch preview. 3) ROI calculator widget with sliders for fleet size, industry, and deployment duration. 4) Activity feed showing agent actions. Dark theme, professional styling.">
+                    <div class="prompt-target" style="color:var(--purple);">Antigravity</div>
+                    <h4>Sales Dashboard UI</h4>
+                    <p>Lead pipeline, ROI calculator, pitch preview panel</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('lovable', this.dataset.p)"
+                    data-p="Create a professional B2B sales dashboard for a robotics company. Features: 1) Lead pipeline with kanban board (New → Qualified → Demo → Proposal → Closed), 2) Lead detail cards showing company info and AI-recommended robot solutions, 3) Interactive ROI calculator with industry selector and fleet size slider, 4) AI chat assistant sidebar for sales queries. Dark theme: navy background (#0c1220), teal accents (#14b8a6). Use React, Tailwind, shadcn/ui, Recharts.">
+                    <div class="prompt-target" style="color:var(--pink);">Lovable</div>
+                    <h4>Full GTM App via Lovable</h4>
+                    <p>Complete sales dashboard generated by Lovable</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">OPERATIONS TRACK</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Build a fleet operations AI agent using Claude API tool-use. The agent should: 1) Query robot fleet data (status, health, location), 2) Run predictive maintenance analysis, 3) Generate fleet health reports, 4) Recommend maintenance schedules, 5) Triage and respond to incidents. Use system prompt from shared/prompts/system-prompt-operations.md. Implement as POST /api/agent/chat with context='operations'. Create all tools with real database queries against SQLite.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Fleet Operations Agent</h4>
+                    <p>Full agent with fleet queries, predictive maintenance, incident triage</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('codex', this.dataset.p)"
+                    data-p="Build a predictive maintenance module in workspaces/codex/modules/predictions.py. Using the mock fleet data from shared/data/mock-fleet-data.json: 1) Analyze maintenance patterns per robot model, 2) Calculate failure probability based on age, uptime, battery health, and maintenance history, 3) Generate ranked maintenance priority list, 4) Estimate cost savings from predictive vs reactive maintenance. Export functions that can be imported by the backend.">
+                    <div class="prompt-target" style="color:var(--blue);">Codex</div>
+                    <h4>Predictive Maintenance Engine</h4>
+                    <p>Statistical analysis, failure prediction, cost optimization</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('antigravity', this.dataset.p)"
+                    data-p="Build an operations dashboard UI in workspaces/antigravity/ui/: 1) Fleet overview with donut chart (active/maintenance/offline), uptime trend line chart, 2) Robot data table with status badges, sortable columns, search/filter, 3) Maintenance alerts panel with urgency-colored cards (critical=red, high=orange, medium=yellow, low=green), 4) AI chat interface for fleet queries, 5) Incident feed with severity indicators. Dark theme, data-dense layout.">
+                    <div class="prompt-target" style="color:var(--purple);">Antigravity</div>
+                    <h4>Operations Dashboard UI</h4>
+                    <p>Fleet overview, robot table, maintenance alerts, incident feed</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('lovable', this.dataset.p)"
+                    data-p="Create a robot fleet operations dashboard. Features: 1) Fleet overview with key stats (total robots, uptime %, active deployments, open incidents), 2) Interactive fleet health donut chart and uptime trend line chart, 3) Sortable robot data table with status badges (active=green, maintenance=yellow, offline=red), 4) Predictive maintenance alerts panel with urgency colors, 5) AI assistant chat sidebar for fleet queries, 6) Incident timeline. Dark theme: navy (#0c1220), teal (#14b8a6). React, Tailwind, shadcn/ui, Recharts.">
+                    <div class="prompt-target" style="color:var(--pink);">Lovable</div>
+                    <h4>Full Ops App via Lovable</h4>
+                    <p>Complete fleet dashboard generated by Lovable</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">INTEGRATION & DEMO</div>
+            <div class="prompt-grid">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Integration task: 1) Import all modules from workspaces/codex/modules/ into the backend, 2) Connect the frontend API calls to the actual backend endpoints, 3) Replace all mock data with real database queries, 4) Test the full flow: user asks question → agent processes → tools execute → response displayed. Fix any interface mismatches between agent outputs.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Full Integration</h4>
+                    <p>Connect all agent outputs into working system</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('antigravity', this.dataset.p)"
+                    data-p="Demo polish: 1) Add loading animations and transitions, 2) Ensure all charts animate on load, 3) Add a 'demo mode' that auto-plays a scripted scenario, 4) Fix any visual bugs, 5) Make the AI chat show streaming-like text effect, 6) Add subtle background animations to hero sections. Everything should feel polished and impressive.">
+                    <div class="prompt-target" style="color:var(--purple);">Antigravity</div>
+                    <h4>Demo Polish</h4>
+                    <p>Animations, transitions, auto-play demo mode</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('all', this.dataset.p)"
+                    data-p="FINAL CHECK: Verify your workspace has no errors. Ensure all exports match the contracts in shared/contracts/. List any incomplete features or known bugs. Report status.">
+                    <div class="prompt-target" style="color:var(--orange);">All Agents</div>
+                    <h4>Pre-Submit Verification</h4>
+                    <p>Final check across all workspaces before submission</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;margin-top:24px;font-size:12px;color:var(--text-3);">IDEATION & BRAINSTORMING</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="We're at an AI x Robotics hackathon. The sponsor (Future Machine Labs) manages 250+ robots across 16+ industries. Available tracks: GTM Engineering (AI for B2B robotics sales), Operations Engineering (AI for robot fleet management), Open Track (any AI/robotics venture). Generate 10 unconventional project ideas that combine AI and robotics in ways judges haven't seen before. For each idea: one-line pitch, target user, wow factor, and feasibility for a 4-hour build.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Generate 10 Fresh Ideas</h4>
+                    <p>Unconventional AI+robotics ideas ranked by wow-factor and feasibility</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Here's our hackathon idea: [PASTE IDEA]. Play devil's advocate. List the 5 biggest risks (technical, market, demo-ability). Then for each risk, suggest a concrete mitigation we can implement in under 1 hour. Finally, rewrite our one-liner pitch to be more compelling for judges.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Validate & Stress-Test Idea</h4>
+                    <p>Find risks, mitigations, and sharpen the pitch</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Our current project idea is: [PASTE IDEA]. How can we make this 10x more impressive without 10x more work? Think about: unexpected data combinations, dramatic live demos, emotional storytelling, viral potential. Give me 5 '10x amplifiers' ranked by impact-to-effort ratio.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Find the 10x Angle</h4>
+                    <p>Amplify impact without proportional extra effort</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="We're building [IDEA] for the robotics industry. What existing products or startups are in this space? What do they charge? Identify 3 gaps in the market that our hackathon project could uniquely fill. Frame each gap as a 'How might we...' question.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Competitive Landscape Scan</h4>
+                    <p>Map competitors, find market gaps, frame opportunities</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">ARCHITECTURE & SPEED BUILD</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="We have 4 hours to build [IDEA]. Tech stack: Python + FastAPI backend, Next.js/Lovable frontend, Claude API, SQLite. Design the simplest possible architecture. Include: 5 or fewer API endpoints, Data model (max 4 tables), Which parts to fake/mock vs build for real, A phased build plan (MVP in 2h, polish in 1h, demo prep in 1h).">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Speed Architecture</h4>
+                    <p>Minimal architecture + phased build plan for time-boxed delivery</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="We need API contracts between our frontend and backend for [FEATURE]. Generate OpenAPI-style endpoint definitions with: Route, method, request body, response shape. Example payloads with realistic robotics data. Error responses. Output as a JSON schema we can put in shared/contracts/.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>API Contract Design</h4>
+                    <p>OpenAPI-style contracts with realistic robotics payloads</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Our feature needs to: [DESCRIBE WHAT THE AI SHOULD DO]. Which AI pattern fits best and why? Options: simple prompt, RAG, tool-use agent, multi-agent, chain-of-thought, structured output. For the recommended pattern, give me a minimal Python implementation using Claude API with the Anthropic SDK.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Pick the Right AI Pattern</h4>
+                    <p>Choose between prompt, RAG, tool-use, multi-agent, etc.</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('codex', this.dataset.p)"
+                    data-p="Build a SQLite database schema for a robot fleet operations system. Include tables for: robots (id, model, status, location, industry, deployment_date, health_score), maintenance_logs, incidents, and sensor_readings. Generate CREATE TABLE statements plus INSERT statements with 25+ realistic rows per table. Include interesting patterns: some robots due for maintenance, a few incidents trending upward, seasonal patterns.">
+                    <div class="prompt-target" style="color:var(--blue);">Codex</div>
+                    <h4>Database + Seed Data</h4>
+                    <p>SQLite schema with 25+ realistic rows showing patterns and anomalies</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">AI AGENT BUILDING</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Build a Claude API agent with tool use that can: 1) Query a robot fleet database, 2) Run analysis on the query results, 3) Generate natural language insights with charts. Use the Anthropic Python SDK. Define the tools as proper JSON schemas. Include the full conversation loop that handles tool calls and returns results. Add one realistic example interaction as a comment.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Tool-Use Agent Scaffold</h4>
+                    <p>Full Claude agent with tools, conversation loop, and examples</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Write a system prompt for an AI assistant. Role: [ROLE - e.g., robot fleet advisor]. Audience: [WHO USES IT]. Key behaviors: [LIST 3-5 BEHAVIORS]. Constraints: [WHAT IT SHOULD NOT DO]. Output format: [PREFERRED RESPONSE STYLE]. Make it specific enough to be useful but flexible for edge cases. Also generate 5 test scenarios to validate the prompt.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Craft System Prompt</h4>
+                    <p>Role-specific system prompt with test scenarios</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="I need a multi-step AI workflow: Step 1: [INPUT] -> [OUTPUT 1], Step 2: [OUTPUT 1] -> [OUTPUT 2], Step 3: [OUTPUT 2] -> [FINAL OUTPUT]. For each step, write the exact prompt. Use structured output (JSON) between steps. Include validation logic to catch failures between steps. Implement as chained Claude API calls in Python.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Build Prompt Chain</h4>
+                    <p>Multi-step AI workflow with JSON handoffs and validation</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Here's my current prompt: [PASTE PROMPT]. The output is [DESCRIBE PROBLEM: too vague / wrong format / missing info / hallucinating]. Rewrite the prompt to fix this. Use techniques: few-shot examples if output format matters, explicit constraints if hallucinating, chain-of-thought if reasoning is needed, structured output if format matters. Show the improved prompt and explain each change.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Debug & Optimize Prompt</h4>
+                    <p>Fix vague, hallucinating, or badly formatted AI outputs</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">RAPID UI & FRONTEND</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('antigravity', this.dataset.p)"
+                    data-p="Create a [chart type: line/bar/pie/heatmap] dashboard component showing [METRIC]. Use React + Recharts + Tailwind. Data shape: [DESCRIBE OR PASTE SAMPLE DATA]. Include: title, legend, tooltip, responsive sizing, professional color scheme. Add smooth entry animations. Make it look like a real SaaS product, not a hackathon prototype.">
+                    <div class="prompt-target" style="color:var(--purple);">Antigravity</div>
+                    <h4>Instant Chart Component</h4>
+                    <p>Production-quality Recharts component with animations</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('lovable', this.dataset.p)"
+                    data-p="Our app looks like a hackathon prototype. Apply these professional polish tweaks: 1) Consistent spacing system (4/8/16/24px), 2) Subtle box shadows on cards, 3) Smooth page transitions (150ms ease), 4) Loading skeleton states, 5) Micro-interactions on buttons/cards (hover scale, active press), 6) Professional typography hierarchy, 7) Gradient accent on primary CTA. Dark theme: navy (#0c1220), teal accents (#14b8a6). Use Tailwind.">
+                    <div class="prompt-target" style="color:var(--pink);">Lovable</div>
+                    <h4>UI Polish Sprint</h4>
+                    <p>10 quick CSS/styling wins to look professional fast</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('antigravity', this.dataset.p)"
+                    data-p="Build a chat interface component for our AI assistant. Features: 1) Message bubbles with user/AI distinction, 2) Streaming text animation effect, 3) Tool-use indicators (show when agent is querying data, analyzing, etc.), 4) Code/table rendering in responses, 5) Input with send button and Ctrl+Enter shortcut, 6) Auto-scroll to latest message. Dark theme, clean styling.">
+                    <div class="prompt-target" style="color:var(--purple);">Antigravity</div>
+                    <h4>AI Chat Interface</h4>
+                    <p>Chat UI with streaming, tool indicators, and rich rendering</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('lovable', this.dataset.p)"
+                    data-p="Create a responsive landing page for our hackathon project [NAME]. Sections: 1) Hero with tagline, CTA, and animated background, 2) Problem statement with stats, 3) Solution overview with 3 feature cards, 4) Live demo embed area, 5) Tech stack badges, 6) Team section. Dark theme, modern SaaS aesthetic. React + Tailwind + shadcn/ui. Mobile-friendly.">
+                    <div class="prompt-target" style="color:var(--pink);">Lovable</div>
+                    <h4>Landing Page</h4>
+                    <p>Professional project landing page with all key sections</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">BUSINESS & STRATEGY</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Size the market for [PRODUCT/FEATURE] in the robotics industry. Use top-down AND bottom-up approaches: TAM (total addressable market), SAM (serviceable addressable market), SOM (realistic year-1 target). Include assumptions and reasoning. Judges love seeing both approaches converge. Output numbers and a brief methodology paragraph for our pitch deck.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Market Sizing</h4>
+                    <p>TAM/SAM/SOM with top-down + bottom-up approaches</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Our product is [DESCRIPTION] for [TARGET CUSTOMER]. Design 3 possible revenue models: 1) SaaS subscription, 2) Usage-based, 3) A creative hybrid. For each: pricing tiers, estimated revenue per customer, and why it fits. Recommend which one to pitch at the hackathon and why. Include a simple pricing table we can show on a slide.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Revenue Model Design</h4>
+                    <p>Three pricing strategies with recommendation</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Build the logic for an ROI calculator. Our product helps robotics companies [VALUE PROP]. Inputs: fleet_size, current_downtime_pct, avg_hourly_labor_cost, maintenance_budget. Outputs: annual_savings, payback_period_months, efficiency_gain_pct, 3_year_total_value. Include the formulas and realistic default values for a mid-size robotics operation. Output as a Python function for our FastAPI backend.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>ROI Calculator</h4>
+                    <p>Python function with formulas and realistic defaults</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Create a detailed buyer persona for our robotics product. Include: job title, company size, daily pain points, buying triggers, common objections, decision criteria, preferred communication style. Base it on real robotics industry roles (VP Operations, Fleet Manager, CTO). Format as a one-page reference card with clear sections.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Buyer Persona</h4>
+                    <p>Industry-specific persona with objections and triggers</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">DEMO & PITCH PREP</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Write a 3-minute pitch script for our hackathon project. Project: [NAME + ONE-LINER]. Problem: [WHAT PROBLEM]. Solution: [HOW IT WORKS]. Demo highlights: [WHAT WE SHOW LIVE]. Structure: Hook (15s) -> Problem (30s) -> Solution (45s) -> Live Demo (60s) -> Impact (20s) -> Ask (10s). Make it conversational, not corporate. Include specific numbers and a memorable opening line.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Pitch Script (3 min)</h4>
+                    <p>Timed script with hook, demo cues, and closing ask</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="We need to demo [PROJECT] in 2 minutes live. Features we built: [LIST]. Design a demo script that: has a clear narrative thread (not just 'and here is another feature'), shows the most impressive thing first (in case of tech failure), includes a 'wow moment' that makes judges lean forward, has a backup plan if the API is slow. Write step-by-step with exact clicks and talking points.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Live Demo Script</h4>
+                    <p>Step-by-step demo flow with wow moment and fallback plan</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Our project is [DESCRIPTION]. Generate the 10 hardest questions judges might ask, covering: Technical depth ('How does your AI handle X edge case?'), Business viability ('Who pays for this and how much?'), Differentiation ('How is this different from just using ChatGPT?'), Scalability ('What happens with 10,000 robots?'). For each question, write a concise, confident answer (max 3 sentences).">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Judge Q&A Prep</h4>
+                    <p>10 tough questions with confident, concise answers</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Create a 7-slide pitch deck outline. Slide 1: Hook - one stat or question that grabs attention. Slide 2: Problem - the pain point with a real-world example. Slide 3: Solution - what we built. Slide 4: How it works - simple architecture. Slide 5: Live demo - what we'll show. Slide 6: Impact - metrics, potential, market size. Slide 7: Team + Ask. For each slide: title, max 3 bullet points, and one visual suggestion.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Slide Deck Outline</h4>
+                    <p>7-slide structure with visuals and talking points</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">DEBUGGING & UNBLOCKING</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="This code is broken: [PASTE CODE + ERROR]. I'm at a hackathon and need this fixed in 5 minutes. 1) What's wrong? 2) Give me the exact fix (minimal change, show the diff). 3) Is there a simpler approach I should use instead? Don't explain theory - just fix it.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Fix This in 5 Min</h4>
+                    <p>Fast diagnosis, minimal fix, simpler alternative</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="I'm stuck on [DESCRIBE PROBLEM]. I've tried: [WHAT YOU TRIED]. Error/behavior: [WHAT HAPPENS]. I need to move on in the next 15 minutes. Give me: 1) The most likely fix, 2) A workaround if the fix doesn't work, 3) A simpler alternative approach to achieve the same goal.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Unblock Me</h4>
+                    <p>Fix, workaround, and alternative in under 15 minutes</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Review this code for hackathon submission: [PASTE CODE]. Focus only on: 1) Bugs that will crash during the demo, 2) Security issues a judge might call out, 3) Quick wins to make it look more polished. Skip: style nitpicks, test coverage, documentation. We ship in [X] hours.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Speed Code Review</h4>
+                    <p>Demo-crashers, security flags, and quick polish only</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Our app has these critical demo paths: 1) [PATH 1 - e.g., user submits form -> API -> AI response], 2) [PATH 2], 3) [PATH 3]. Add graceful error handling so the demo never shows ugly errors. Include: loading states, fallback content, timeout handling (10s max), and retry logic. Give me exact code changes for each path.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Demo Safety Net</h4>
+                    <p>Error handling, loading states, and fallbacks for live demo</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">LAST MILE & WINNING EDGE</div>
+            <div class="prompt-grid" style="margin-bottom:20px;">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Write a hackathon README.md for [PROJECT NAME]. Include: one-liner description, problem statement, solution overview, tech stack with badges, setup instructions (3 steps max), screenshot placeholders, team members. Make it scannable - judges spend 30 seconds on READMEs. Tone: professional but energetic.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>README in 5 Min</h4>
+                    <p>Scannable, badge-heavy README for judge review</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="We wanted to build [FEATURE] but ran out of time. How can we convincingly present it for the demo without lying to judges? Options: hardcoded realistic responses, pre-recorded flows, wizard-of-oz pattern, realistic mock data with plausible AI output. Give me the simplest implementation that looks real during a 2-minute demo.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Smart Feature Fake</h4>
+                    <p>Convincingly present unfinished features during demo</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Turn our technical project into a compelling story. What we built: [DESCRIPTION]. Why: [MOTIVATION]. Create a narrative arc: The villain (the problem), The hero (our solution), The quest (the demo journey), The treasure (the impact/numbers). Write it so a non-technical judge gets excited. Include a memorable opening line and closing statement.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Narrative Arc Builder</h4>
+                    <p>Turn tech into a story that moves non-technical judges</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Analyze what hackathon judges typically prioritize: technical impressiveness vs business viability, demo quality vs code quality, novelty vs practicality, presentation polish. Based on this, what 3 things should we prioritize in our final 2 hours? Our project: [DESCRIPTION]. Current state: [WHAT'S DONE / NOT DONE]. Give us a concrete action plan.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Final 2-Hour Strategy</h4>
+                    <p>Maximize judge score with remaining time</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px;font-size:12px;color:var(--text-3);">TEAM COORDINATION</div>
+            <div class="prompt-grid">
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="We have [X] hours left. Team of [N] people. Must-have features: [LIST]. Nice-to-have: [LIST]. Create a sprint plan with: who does what (Frontend/Backend/AI/Design), 1-hour time blocks, dependencies and handoff points, a cut line - below which we drop features if behind schedule.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Sprint Planner</h4>
+                    <p>Time-boxed plan with roles, dependencies, and cut line</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('all', this.dataset.p)"
+                    data-p="Status check: Report your current state. 1) What is complete and working? 2) What is in progress? 3) What is blocked and why? 4) What interfaces/contracts are you exposing for other agents? Format as bullet points. Be specific about file paths and function names.">
+                    <div class="prompt-target" style="color:var(--orange);">All Agents</div>
+                    <h4>Team Status Check</h4>
+                    <p>Sync all agents on progress, blockers, and interfaces</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('claude', this.dataset.p)"
+                    data-p="Our hackathon project [NAME] placed at the event. Help me create: 1) A LinkedIn post announcing the result (150 words, include project link), 2) An angel investor cold email (200 words), 3) A 1-page executive summary for enterprise customers, 4) Three next steps to turn this into a real product. Include specific metrics from the hackathon.">
+                    <div class="prompt-target" style="color:var(--teal);">Claude Code</div>
+                    <h4>Post-Hackathon Pitch</h4>
+                    <p>LinkedIn, investor email, exec summary, and next steps</p>
+                </div>
+                <div class="prompt-card" onclick="loadPrompt('codex', this.dataset.p)"
+                    data-p="Generate comprehensive mock data for our robotics demo. Entities: robots (25+), clients (15+), maintenance_logs (50+), incidents (20+), sensor_readings (100+). Requirements: realistic names/dates/metrics across multiple industries, interesting patterns (anomalies, seasonal trends, correlations), some robots overdue for maintenance, a few critical incidents. Output as Python dicts ready for SQLite insertion.">
+                    <div class="prompt-target" style="color:var(--blue);">Codex</div>
+                    <h4>Rich Mock Data</h4>
+                    <p>25+ robots, 50+ logs, with patterns, anomalies, and trends</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── LOVABLE ── -->
+        <div class="page" id="page-lovable">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h2 style="font-size:18px;">Lovable — AI App Builder <span
+                        style="font-size:12px;color:var(--pink);font-weight:400;">(Sponsor)</span></h2>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-pink btn-sm" onclick="window.open('https://lovable.dev','_blank')">Open in
+                        New Tab</button>
+                    <button class="btn btn-sm" onclick="reloadLovable()">Reload</button>
+                </div>
+            </div>
+            <div class="card" style="padding:8px;margin-bottom:12px;display:flex;gap:8px;align-items:center;">
+                <span style="font-size:12px;color:var(--text-3);white-space:nowrap;">Quick prompt:</span>
+                <textarea class="agent-input" id="lovableQuickInput" rows="1" style="flex:1;"
+                    placeholder="Describe what you want Lovable to build..."
+                    onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendLovableQuick()}"></textarea>
+                <button class="btn btn-pink btn-sm" onclick="sendLovableQuick()">Copy & Open</button>
+            </div>
+            <iframe src="https://lovable.dev" class="lovable-frame" id="lovableFrame" loading="lazy"></iframe>
+        </div>
+
+        <!-- ── ANTIGRAVITY ── -->
+        <div class="page" id="page-antigravity">
+            <iframe src="../workspaces/antigravity/ui/index.html" class="lovable-frame" id="antigravityFrame" loading="lazy"></iframe>
+        </div>
+
+        <!-- ── AGENT SYNC ── -->
+        <div class="page" id="page-sync">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <h2 style="font-size:18px;margin:0;">Agent Sync & Shared Knowledge</h2>
+                <div style="font-size:12px;color:var(--text-3);">
+                    Agents post here using <code style="background:var(--bg-0);padding:2px;border-radius:3px;">python3 scripts/agent_bridge.py sync &lt;name&gt; --message "..."</code>
+                </div>
+            </div>
+            
+            <div class="card" id="syncFeed" style="display:flex;flex-direction:column;gap:12px;min-height:300px;max-height:600px;overflow-y:auto;padding:16px;">
+                <div style="color:var(--text-3);font-size:13px;font-style:italic;" id="emptySyncFeed">No shared knowledge entries yet.</div>
+            </div>
+        </div>
+
+        <!-- ── SCHEDULE ── -->
+        <div class="page" id="page-schedule">
+            <h2 style="font-size:18px;margin-bottom:16px;">Schedule & Sprint Plan</h2>
+            <div class="g2">
+                <div class="card">
+                    <h3>&#128197; Official Schedule</h3>
+                    <div class="tl">
+                        <div class="tl-item" data-time="11:00">
+                            <div class="tl-time">11:00</div>
+                            <div class="tl-event">Opening, Briefing & Team Matching</div>
+                            <div class="tl-detail">Listen for judging criteria and challenge details</div>
+                        </div>
+                        <div class="tl-item" data-time="11:30">
+                            <div class="tl-time">11:30</div>
+                            <div class="tl-event">Hackathon Starts</div>
+                            <div class="tl-detail">Launch all 3 agents + Lovable simultaneously</div>
+                        </div>
+                        <div class="tl-item" data-time="15:45">
+                            <div class="tl-time">15:45</div>
+                            <div class="tl-event">Submission Deadline</div>
+                            <div class="tl-detail">Everything must work. No exceptions.</div>
+                        </div>
+                        <div class="tl-item" data-time="16:00">
+                            <div class="tl-time">16:00</div>
+                            <div class="tl-event">Live Demonstrations</div>
+                            <div class="tl-detail">3-5 min. Script your demo flow.</div>
+                        </div>
+                        <div class="tl-item" data-time="17:00">
+                            <div class="tl-time">17:00</div>
+                            <div class="tl-event">Award Ceremony</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>&#128296; Internal Sprint Plan</h3>
+                    <div class="tl">
+                        <div class="tl-item" data-time="11:30">
+                            <div class="tl-time">11:30 — 11:45</div>
+                            <div class="tl-event">Ideation & Contracts</div>
+                            <div class="tl-detail">Pick track, define MVP, write API contracts, assign tasks</div>
+                        </div>
+                        <div class="tl-item" data-time="11:45">
+                            <div class="tl-time">11:45 — 13:15</div>
+                            <div class="tl-event">Sprint 1: Core Build</div>
+                            <div class="tl-detail">All agents in parallel on their domains</div>
+                        </div>
+                        <div class="tl-item" data-time="13:15">
+                            <div class="tl-time">13:15 — 13:45</div>
+                            <div class="tl-event">Integration Checkpoint</div>
+                            <div class="tl-detail">Merge, fix interface mismatches, test E2E</div>
+                        </div>
+                        <div class="tl-item" data-time="13:45">
+                            <div class="tl-time">13:45 — 15:00</div>
+                            <div class="tl-event">Sprint 2: Polish & Features</div>
+                            <div class="tl-detail">Secondary features, error handling, UI polish</div>
+                        </div>
+                        <div class="tl-item" data-time="15:00">
+                            <div class="tl-time">15:00 — 15:30</div>
+                            <div class="tl-event">Demo Prep</div>
+                            <div class="tl-detail">Script flow, talking points, record backup video</div>
+                        </div>
+                        <div class="tl-item" data-time="15:30">
+                            <div class="tl-time">15:30 — 15:45</div>
+                            <div class="tl-event">Buffer</div>
+                            <div class="tl-detail">Emergency fixes only. If it works, don't touch it.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── CHECKLIST ── -->
+        <div class="page" id="page-checklist">
+            <h2 style="font-size:18px;margin-bottom:16px;">Pre-Hackathon Checklist</h2>
+            <div class="g2">
+                <div class="card">
+                    <h3>&#128187; Tech Setup</h3>
+                    <ul class="cl" id="cl-tech">
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Python + FastAPI installed & tested</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Node.js + npm installed</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Anthropic API key ready & tested</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>OpenAI API key (backup)</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Lovable account created</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Claude Code configured</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Codex CLI configured</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Antigravity set up</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Git repo initialized</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Mock data generated</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>&#127891; Preparation</h3>
+                    <ul class="cl" id="cl-prep">
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Read all skill files</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Research Future Machine Labs</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Research Lovable platform</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Prepare project ideas per track</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Test parallel agent workflow</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Practice demo pitch (3 min)</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Pack: laptop, charger, water</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Set up mobile hotspot (backup wifi)</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Charge all devices tonight</span>
+                        </li>
+                        <li onclick="toggleCl(this)">
+                            <div class="cl-box"></div><span>Good sleep before hackathon</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── NOTES ── -->
+        <div class="page" id="page-notes">
+            <h2 style="font-size:18px;margin-bottom:16px;">Notes & Scratch Pad</h2>
+            <div class="g2">
+                <div class="card">
+                    <h3>&#128221; General Notes</h3>
+                    <textarea class="notes-area" id="notesGeneral"
+                        placeholder="Ideas, observations, quick notes..."></textarea>
+                    <div style="margin-top:8px;display:flex;gap:8px;">
+                        <button class="btn btn-teal btn-sm" onclick="saveNotes()">Save</button>
+                        <span style="font-size:11px;color:var(--text-3);align-self:center;" id="notesSaved"></span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>&#127908; Demo Script</h3>
+                    <textarea class="notes-area" id="notesDemoScript"
+                        placeholder="Script your demo flow here...&#10;&#10;1. Open the dashboard&#10;2. Show fleet overview&#10;3. Ask the AI agent: '...'&#10;4. Show predictive maintenance&#10;5. Wow moment: ..."></textarea>
+                    <div style="margin-top:8px;display:flex;gap:8px;">
+                        <button class="btn btn-teal btn-sm" onclick="saveNotes()">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /page-container -->
+
+    <!-- ═══ TOAST ═══ -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ═══ MODAL ═══ -->
+    <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+        <div class="modal" id="modal"></div>
+    </div>
+
+    <script>
+        // ─── State ───
+        const state = {
+            tasks: JSON.parse(localStorage.getItem('hk-tasks') || '[]'),
+            agents: {
+                claude: { status: 'idle', color: 'var(--teal)', label: 'Claude Code', logs: [] },
+                codex: { status: 'idle', color: 'var(--blue)', label: 'Codex', logs: [] },
+                antigravity: { status: 'idle', color: 'var(--purple)', label: 'Antigravity', logs: [] },
+                lovable: { status: 'idle', color: 'var(--pink)', label: 'Lovable', logs: [] }
+            },
+            activity: JSON.parse(localStorage.getItem('hk-activity') || '[]'),
+            bridge: {
+                url: 'http://127.0.0.1:8765',
+                online: false,
+                seenLogIds: JSON.parse(sessionStorage.getItem('hk-bridge-seen') || '[]')
+            },
+            syncNotes: []
+        };
+
+        const BRIDGE_START_COMMAND = `pkill -f "scripts/agent_bridge.py serve" || true
+cd "/Users/benni/Desktop/Coding/HackathonWHU 2026"
+python3 scripts/agent_bridge.py serve`;
+
+        // ─── Tabs ───
+        document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.page)));
+        function switchTab(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.page === id));
+            document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
+        }
+
+        // ─── Countdown ───
+        function updateCountdown() {
+            const target = new Date('2026-03-29T11:30:00+01:00');
+            const now = new Date();
+            const diff = target - now;
+            const end = new Date('2026-03-29T15:45:00+01:00');
+            if (diff <= 0 && now < end) {
+                const rem = end - now;
+                const m = Math.floor(rem / 60000);
+                const s = Math.floor((rem % 60000) / 1000);
+                document.getElementById('countdown').textContent = `HACKING: ${m}m ${s}s remaining`;
+                document.getElementById('liveDot').style.display = 'block';
+                document.getElementById('statCountdown').textContent = m + 'm';
+                return;
+            }
+            if (now >= end) {
+                document.getElementById('countdown').textContent = 'Hackathon Complete';
+                document.getElementById('statCountdown').textContent = 'Done';
+                return;
+            }
+            const d = Math.floor(diff / (864e5));
+            const h = Math.floor((diff % 864e5) / 36e5);
+            const m = Math.floor((diff % 36e5) / 6e4);
+            const s = Math.floor((diff % 6e4) / 1e3);
+            let t = 'T-';
+            if (d > 0) t += d + 'd ';
+            t += h + 'h ' + m + 'm ' + s + 's';
+            document.getElementById('countdown').textContent = t;
+            document.getElementById('statCountdown').textContent = d > 0 ? d + 'd ' + h + 'h' : h + 'h ' + m + 'm';
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // ─── Agent Interaction ───
+        async function sendToAgent(agent, message) {
+            const output = document.getElementById('output' + cap(agent));
+            const timestamp = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            // Log the sent message
+            const sent = document.createElement('div');
+            sent.className = 'line sent';
+            sent.textContent = `[${timestamp}] > ${message}`;
+            output.appendChild(sent);
+            output.scrollTop = output.scrollHeight;
+
+            const clipText = buildClipboardText(agent, message);
+
+            // Update agent status
+            setAgentStatus(agent, 'working');
+
+            // Log to activity feed
+            addActivity(agent, 'Sent: ' + message.substring(0, 80) + (message.length > 80 ? '...' : ''));
+
+            // DIRECT CHANNEL: Broadcast message to any Antigravity-linked UIs
+            if (agent === 'antigravity') {
+                try {
+                    const bc = new BroadcastChannel('antigravity-bridge');
+                    bc.postMessage({ type: 'command', message: message });
+                    bc.close();
+                } catch (e) {
+                    console.warn('BroadcastChannel failed', e);
+                }
+            }
+
+            try {
+                const result = await dispatchThroughBridge(agent, message, clipText);
+                
+                // If it's antigravity, also send to the iframe
+                if (agent === 'antigravity') {
+                    const frame = document.getElementById('antigravityFrame');
+                    if (frame && frame.contentWindow) {
+                        frame.contentWindow.postMessage({ type: 'dashboard-command', message: message }, '*');
+                    }
+                }
+
+                const ok = document.createElement('div');
+                ok.className = 'line ok';
+                ok.textContent = `[${timestamp}] Sent via bridge to ${result.target}.`;
+                output.appendChild(ok);
+                output.scrollTop = output.scrollHeight;
+                toast(`Sent to ${result.target}`);
+                return;
+            } catch (err) {
+                console.warn('Bridge dispatch failed', err);
+            }
+
+            navigator.clipboard.writeText(clipText).then(() => {
+                const ok = document.createElement('div');
+                ok.className = 'line ok';
+                ok.textContent = `[${timestamp}] Bridge offline. Copied to clipboard for manual paste.`;
+                output.appendChild(ok);
+                output.scrollTop = output.scrollHeight;
+                toast(`Bridge offline — prompt copied for ${state.agents[agent].label}`);
+
+                // If it's antigravity, also send to the iframe even if bridge is offline
+                if (agent === 'antigravity') {
+                    const frame = document.getElementById('antigravityFrame');
+                    if (frame && frame.contentWindow) {
+                        frame.contentWindow.postMessage({ type: 'dashboard-command', message: message }, '*');
+                    }
+                }
+            }).catch(() => {
+                const err = document.createElement('div');
+                err.className = 'line err';
+                err.textContent = `[${timestamp}] Clipboard failed. Trying legacy copy.`;
+                output.appendChild(err);
+                
+                // Legacy copy fallback
+                const ta = document.createElement('textarea');
+                ta.value = clipText;
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    ok.textContent = `[${timestamp}] Legacy copy success. Bridge offline.`;
+                    toast(`Bridge offline — prompt copied via legacy method`);
+                } catch (e) {
+                    showCopyFallback(agent, clipText);
+                }
+                document.body.removeChild(ta);
+            });
+        }
+
+        function buildClipboardText(agent, message) {
+            if (agent === 'lovable') return message;
+
+            // For CLI agents, wrap with workspace context
+            const workspaces = {
+                claude: 'You are working in the hackathon project. Your workspace: backend/ and shared/. Do NOT touch workspaces/codex/ or workspaces/antigravity/.',
+                codex: 'You are working in the hackathon project. Your workspace: workspaces/codex/modules/. Do NOT touch backend/ or workspaces/antigravity/. Read shared/contracts/ for interface definitions.',
+                antigravity: 'You are working in the hackathon project. Your workspace: workspaces/antigravity/ui/. Do NOT touch backend/ or workspaces/codex/. Read shared/contracts/ for API definitions.'
+            };
+            const updateInstructions = {
+                claude: 'For live command center updates, run `python3 scripts/agent_bridge.py update claude --status working --message "<progress update>"` at milestones and `python3 scripts/agent_bridge.py done claude --message "<finished summary>"` when complete. MUST ALSO RUN `python3 scripts/agent_bridge.py sync claude --message "<what you did and what others should consider>"` to share knowledge with the team.',
+                codex: 'For live command center updates, run `python3 scripts/agent_bridge.py update codex --status working --message "<progress update>"` at milestones and `python3 scripts/agent_bridge.py done codex --message "<finished summary>"` when complete. MUST ALSO RUN `python3 scripts/agent_bridge.py sync codex --message "<what you did and what others should consider>"` to share knowledge with the team.',
+                antigravity: 'For live command center updates, run `python3 scripts/agent_bridge.py update antigravity --status working --message "<progress update>"` at milestones and `python3 scripts/agent_bridge.py done antigravity --message "<finished summary>"` when complete. MUST ALSO RUN `python3 scripts/agent_bridge.py sync antigravity --message "<what you did and what others should consider>"` to share knowledge with the team.'
+            };
+            const ctx = workspaces[agent] || '';
+            const liveUpdates = updateInstructions[agent] || '';
+            
+            let syncContext = '';
+            if (state.syncNotes && state.syncNotes.length > 0) {
+                const recent = state.syncNotes.slice(-5); // Include up to 5 most recent notes
+                syncContext = '--- Recent Cross-Agent Knowledge ---\nRead these notes from other agents before continuing:\n' + recent.map(n => `[${n.agent.toUpperCase()}]: ${n.message}`).join('\n\n');
+            }
+
+            const suggestionInstruction = 'If you have suggested next steps after completing this task, modify dashboard/index.html directly by inserting a suggestion block inside the <!-- AGENT SUGGESTIONS START --> container. Read the HTML comment there for the exact markup format you must use.';
+            const parts = [ctx, syncContext, `Task: ${message}`, liveUpdates, suggestionInstruction].filter(Boolean);
+            return parts.join('\n\n');
+        }
+
+        function sendFromInput(agent) {
+            const input = document.getElementById('input' + cap(agent));
+            const msg = input.value.trim();
+            if (!msg) return;
+            sendToAgent(agent, msg);
+            input.value = '';
+        }
+
+        function switchToAgent(agent) {
+            switchTab('agents');
+            setTimeout(() => {
+                document.getElementById('input' + cap(agent)).focus();
+            }, 100);
+        }
+
+        async function broadcastAll(message) {
+            const agents = ['claude', 'codex', 'antigravity', 'lovable'];
+            for (let i = 0; i < agents.length; i++) {
+                sendToAgent(agents[i], message);
+                if (i < agents.length - 1) {
+                    await new Promise(r => setTimeout(r, 7000));
+                }
+            }
+        }
+
+        function sendBroadcastInput() {
+            const input = document.getElementById('broadcastInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            broadcastAll(msg);
+            input.value = '';
+        }
+
+        function setAgentStatus(agent, status) {
+            state.agents[agent].status = status;
+            const colors = { idle: 'var(--text-3)', working: 'var(--orange)', done: 'var(--green)', error: 'var(--red)' };
+            const labels = { idle: 'Idle', working: 'Working...', done: 'Done', error: 'Error' };
+            const statusEl = document.getElementById('status' + cap(agent));
+            if (statusEl) { statusEl.textContent = labels[status]; statusEl.style.color = colors[status]; }
+
+            // Update overview stat
+            const online = Object.values(state.agents).filter(a => a.status === 'working').length;
+            const ready = Object.values(state.agents).filter(a => a.status !== 'error').length;
+            document.getElementById('statAgentsOnline').textContent = ready + '/4';
+        }
+
+        function markAgentDone(agent) {
+            const output = document.getElementById('output' + cap(agent));
+            const timestamp = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const ok = document.createElement('div');
+            ok.className = 'line ok';
+            ok.textContent = `[${timestamp}] Marked as done.`;
+            output.appendChild(ok);
+            setAgentStatus(agent, 'done');
+            addActivity(agent, 'Marked as done');
+        }
+
+        // ─── Activity Feed ───
+        function addActivity(agent, text) {
+            const timestamp = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const entry = { agent, text, time: timestamp };
+            state.activity.unshift(entry);
+            if (state.activity.length > 50) state.activity.length = 50;
+            localStorage.setItem('hk-activity', JSON.stringify(state.activity));
+            renderActivity();
+        }
+
+        function renderActivity() {
+            const feed = document.getElementById('activityFeed');
+            const colors = { claude: 'var(--teal)', codex: 'var(--blue)', antigravity: 'var(--purple)', lovable: 'var(--pink)', system: 'var(--text-3)' };
+            feed.innerHTML = state.activity.map(a =>
+                `<div style="margin-bottom:4px;"><span style="color:${colors[a.agent] || 'var(--text-3)'};font-weight:600;font-size:11px;text-transform:uppercase;">${a.agent}</span> <span style="color:var(--text-3);font-size:11px;">${a.time}</span> <span style="color:var(--text-2);font-size:13px;">${a.text}</span></div>`
+            ).join('');
+        }
+        renderActivity();
+
+        function appendAgentLog(agent, message, kind = 'system', timestamp = null) {
+            const output = document.getElementById('output' + cap(agent));
+            if (!output) return;
+            const line = document.createElement('div');
+            line.className = 'line ' + (kind || 'system');
+            const label = timestamp ? `[${new Date(timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}] ` : '';
+            line.textContent = `${label}${message}`;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        async function dispatchThroughBridge(agent, message, prompt) {
+            const res = await fetch(state.bridge.url + '/api/dispatch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ agent, message, prompt })
+            });
+            if (!res.ok) throw new Error('Bridge unavailable');
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Bridge unavailable');
+            state.bridge.online = true;
+            renderBridgeStatus();
+            return data;
+        }
+
+        function renderBridgeStatus() {
+            const el = document.getElementById('bridgeStatus');
+            const btn = document.getElementById('bridgeActionBtn');
+            if (!el) return;
+            el.classList.toggle('online', state.bridge.online);
+            el.classList.toggle('offline', !state.bridge.online);
+            el.textContent = state.bridge.online ? 'Bridge Online' : 'Bridge Offline';
+            if (btn) btn.textContent = state.bridge.online ? 'Check Bridge' : 'Start Bridge';
+        }
+
+        function renderSyncNotes() {
+            const feed = document.getElementById('syncFeed');
+            if (!feed) return;
+            if (!state.syncNotes || state.syncNotes.length === 0) {
+                feed.innerHTML = '<div style="color:var(--text-3);font-size:13px;font-style:italic;" id="emptySyncFeed">No shared knowledge entries yet.</div>';
+                return;
+            }
+            const colors = { claude: 'var(--teal)', codex: 'var(--blue)', antigravity: 'var(--purple)', lovable: 'var(--pink)' };
+            feed.innerHTML = state.syncNotes.slice().reverse().map(n => {
+                const ts = new Date(n.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+                return `<div style="padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--bg-0);">
+                    <div style="margin-bottom:8px;"><span style="color:${colors[n.agent] || 'var(--text-3)'};font-weight:600;font-size:11px;text-transform:uppercase;">${n.agent}</span> <span style="color:var(--text-3);font-size:11px;margin-left:8px;">${ts}</span></div>
+                    <div style="color:var(--text-1);font-size:13px;line-height:1.5;white-space:pre-wrap;">${n.message}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function openBridgeHelpModal() {
+            document.getElementById('modal').innerHTML = `
+        <h3>Start Bridge</h3>
+        <p style="color:var(--text-2);font-size:13px;line-height:1.6;">
+            A local HTML file cannot directly start Python on macOS, so this button copies the exact Terminal command for you.
+        </p>
+        <textarea class="notes-area" style="min-height:120px;" readonly onclick="this.select()">${BRIDGE_START_COMMAND}</textarea>
+        <div class="modal-actions">
+            <button class="btn" onclick="closeModal()">Close</button>
+        </div>
+    `;
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        async function handleBridgeAction() {
+            if (state.bridge.online) {
+                await pollBridgeState();
+                toast('Bridge status checked');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(BRIDGE_START_COMMAND);
+                toast('Bridge command copied for Terminal');
+            } catch (err) {
+                toast('Copy failed — command shown in modal');
+            }
+            openBridgeHelpModal();
+        }
+
+        function consumeBridgeLogs(agent, logs) {
+            const seen = new Set(state.bridge.seenLogIds);
+            logs.forEach(log => {
+                if (seen.has(log.id)) return;
+                seen.add(log.id);
+                appendAgentLog(agent, log.message, log.kind, log.timestamp);
+                addActivity(agent, log.message);
+            });
+            state.bridge.seenLogIds = Array.from(seen).slice(-500);
+            sessionStorage.setItem('hk-bridge-seen', JSON.stringify(state.bridge.seenLogIds));
+        }
+
+        async function pollBridgeState() {
+            try {
+                const res = await fetch(state.bridge.url + '/api/state', { cache: 'no-store' });
+                if (!res.ok) throw new Error('Bridge unavailable');
+                const payload = await res.json();
+                if (!payload.ok) throw new Error(payload.error || 'Bridge unavailable');
+
+                state.bridge.online = true;
+                renderBridgeStatus();
+
+                const bridgeAgents = payload.state?.agents || {};
+                Object.entries(bridgeAgents).forEach(([agent, entry]) => {
+                    if (state.agents[agent]) {
+                        setAgentStatus(agent, entry.status || 'idle');
+                        consumeBridgeLogs(agent, entry.logs || []);
+                    }
+                });
+
+                if (payload.state?.sync_notes && payload.state.sync_notes.length !== state.syncNotes.length) {
+                    state.syncNotes = payload.state.sync_notes;
+                    renderSyncNotes();
+                }
+            } catch (err) {
+                state.bridge.online = false;
+                renderBridgeStatus();
+            }
+        }
+
+        // ─── Task Board ───
+        function renderTasks() {
+            ['backlog', 'progress', 'review', 'done'].forEach(col => {
+                const items = state.tasks.filter(t => t.status === col);
+                const container = document.getElementById('items-' + col);
+                document.getElementById('count-' + col).textContent = items.length;
+                container.innerHTML = items.map((t, i) => `
+            <div class="kanban-item agent-${t.agent}" draggable="true" data-id="${t.id}">
+                <div class="item-agent">${t.agentLabel || t.agent}</div>
+                <div class="item-text">${t.text}</div>
+                <div class="item-meta">
+                    <span>${t.created}</span>
+                    ${t.status !== 'done' ? ` &middot; <a href="#" onclick="advanceTask('${t.id}');return false;" style="color:var(--teal);text-decoration:none;">advance &rarr;</a>` : ''}
+                    &middot; <a href="#" onclick="deleteTask('${t.id}');return false;" style="color:var(--red);text-decoration:none;">remove</a>
+                </div>
+            </div>
+        `).join('');
+            });
+
+            // Update overview stats
+            document.getElementById('statTasks').textContent = state.tasks.length;
+            const inProgress = state.tasks.filter(t => t.status === 'progress').length;
+            document.getElementById('statTasksSub').textContent = inProgress + ' in progress';
+
+            // Update agent task counts
+            ['claude', 'codex', 'antigravity', 'lovable'].forEach(a => {
+                const el = document.getElementById(a + 'TaskCount');
+                if (el) el.textContent = state.tasks.filter(t => t.agent === a && t.status !== 'done').length;
+            });
+
+            localStorage.setItem('hk-tasks', JSON.stringify(state.tasks));
+        }
+
+        function addTask(agent, text, status = 'backlog') {
+            const labels = { claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity', lovable: 'Lovable', you: 'You' };
+            state.tasks.push({
+                id: Date.now().toString(36) + Math.random().toString(36).substr(2, 4),
+                agent,
+                agentLabel: labels[agent] || agent,
+                text,
+                status,
+                created: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+            });
+            renderTasks();
+        }
+
+        function advanceTask(id) {
+            const order = ['backlog', 'progress', 'review', 'done'];
+            const t = state.tasks.find(t => t.id === id);
+            if (!t) return;
+            const idx = order.indexOf(t.status);
+            if (idx < order.length - 1) t.status = order[idx + 1];
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(t => t.id !== id);
+            renderTasks();
+        }
+
+        function clearDoneTasks() {
+            state.tasks = state.tasks.filter(t => t.status !== 'done');
+            renderTasks();
+        }
+
+        function approveSuggestion(suggestionId, agent, text) {
+            addTask(agent, text, 'backlog');
+            const el = document.getElementById('suggestion-' + suggestionId);
+            if (el) el.remove();
+            toast('Suggestion approved and added to backlog');
+        }
+
+        function approveAndRunSuggestion(suggestionId, agent, text) {
+            addTask(agent, text, 'progress');
+            sendToAgent(agent, text);
+            const el = document.getElementById('suggestion-' + suggestionId);
+            if (el) el.remove();
+            toast('Suggestion approved and running');
+        }
+
+        function quickAssign(agent) {
+            openNewTaskModal(agent);
+        }
+
+        function openNewTaskModal(preAgent) {
+            const agents = [
+                { v: 'claude', l: 'Claude Code' }, { v: 'codex', l: 'Codex' }, { v: 'antigravity', l: 'Antigravity' }, { v: 'lovable', l: 'Lovable' }, { v: 'you', l: 'You (Manual)' }
+            ];
+            document.getElementById('modal').innerHTML = `
+        <h3>New Task</h3>
+        <div style="margin-bottom:12px;">
+            <label style="font-size:12px;color:var(--text-3);display:block;margin-bottom:4px;">Assign to</label>
+            <select id="newTaskAgent" style="width:100%;background:var(--bg-0);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text-0);font-size:13px;">
+                ${agents.map(a => `<option value="${a.v}" ${a.v === preAgent ? 'selected' : ''}>${a.l}</option>`).join('')}
+            </select>
+        </div>
+        <div style="margin-bottom:12px;">
+            <label style="font-size:12px;color:var(--text-3);display:block;margin-bottom:4px;">Task description</label>
+            <textarea id="newTaskText" class="notes-area" style="min-height:80px;" placeholder="What needs to be done?"></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-teal" onclick="submitNewTask()">Add Task</button>
+            <button class="btn btn-blue" onclick="submitAndSend()">Add & Send to Agent</button>
+        </div>
+    `;
+            document.getElementById('modalOverlay').classList.add('open');
+            setTimeout(() => document.getElementById('newTaskText').focus(), 100);
+        }
+
+        function submitNewTask() {
+            const agent = document.getElementById('newTaskAgent').value;
+            const text = document.getElementById('newTaskText').value.trim();
+            if (!text) return;
+            addTask(agent, text);
+            closeModal();
+            toast('Task added to backlog');
+        }
+
+        function submitAndSend() {
+            const agent = document.getElementById('newTaskAgent').value;
+            const text = document.getElementById('newTaskText').value.trim();
+            if (!text) return;
+            addTask(agent, text, 'progress');
+            if (agent !== 'you') sendToAgent(agent, text);
+            closeModal();
+            toast('Task added & sent to ' + state.agents[agent]?.label || agent);
+        }
+
+        renderTasks();
+
+        // ─── Prompt Lab ───
+        function loadPrompt(target, prompt) {
+            document.getElementById('promptComposer').value = prompt;
+            if (target === 'all') {
+                document.getElementById('promptTarget').value = 'all';
+            } else {
+                document.getElementById('promptTarget').value = target;
+            }
+            switchTab('prompts');
+            document.getElementById('promptComposer').focus();
+            toast('Prompt loaded — review and send');
+        }
+
+        function dispatchPrompt() {
+            const target = document.getElementById('promptTarget').value;
+            const prompt = document.getElementById('promptComposer').value.trim();
+            if (!prompt) return;
+
+            const context = document.getElementById('promptContext').value;
+            let fullPrompt = prompt;
+            if (context) {
+                const contextMap = {
+                    'contracts': '\n\n--- API Contract ---\nRefer to shared/contracts/api.json for all endpoint definitions.',
+                    'data': '\n\n--- Data Schema ---\nRefer to shared/contracts/data.json for all data model definitions.',
+                    'ops-prompt': '\n\n--- System Prompt ---\nUse the operations system prompt from shared/prompts/system-prompt-operations.md',
+                    'gtm-prompt': '\n\n--- System Prompt ---\nUse the GTM system prompt from shared/prompts/system-prompt-gtm.md'
+                };
+                fullPrompt += contextMap[context] || '';
+            }
+
+            if (target === 'all') {
+                ['claude', 'codex', 'antigravity', 'lovable'].forEach(a => sendToAgent(a, fullPrompt));
+            } else {
+                sendToAgent(target, fullPrompt);
+            }
+        }
+
+        function copyPrompt() {
+            const prompt = document.getElementById('promptComposer').value.trim();
+            if (!prompt) return;
+            navigator.clipboard.writeText(prompt);
+            toast('Copied to clipboard');
+        }
+
+        // ─── Lovable ───
+        function reloadLovable() {
+            document.getElementById('lovableFrame').src = 'https://lovable.dev';
+        }
+
+        function sendLovableQuick() {
+            const input = document.getElementById('lovableQuickInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            sendToAgent('lovable', msg);
+            input.value = '';
+            window.open('https://lovable.dev', '_blank');
+        }
+
+        // ─── Checklist ───
+        function toggleCl(li) { li.classList.toggle('done'); saveCl(); }
+        function saveCl() {
+            const s = {};
+            document.querySelectorAll('.cl').forEach(l => {
+                s[l.id] = [...l.querySelectorAll('li')].map(i => i.classList.contains('done'));
+            });
+            localStorage.setItem('hk-cl', JSON.stringify(s));
+        }
+        function loadCl() {
+            const s = JSON.parse(localStorage.getItem('hk-cl') || '{}');
+            Object.keys(s).forEach(id => {
+                const l = document.getElementById(id);
+                if (!l) return;
+                [...l.querySelectorAll('li')].forEach((li, i) => { if (s[id][i]) li.classList.add('done'); });
+            });
+        }
+        loadCl();
+
+        // ─── Notes ───
+        function saveNotes() {
+            localStorage.setItem('hk-notes-general', document.getElementById('notesGeneral').value);
+            localStorage.setItem('hk-notes-demo', document.getElementById('notesDemoScript').value);
+            document.getElementById('notesSaved').textContent = 'Saved at ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+            toast('Notes saved');
+        }
+        document.getElementById('notesGeneral').value = localStorage.getItem('hk-notes-general') || '';
+        document.getElementById('notesDemoScript').value = localStorage.getItem('hk-notes-demo') || '';
+
+        // ─── Utilities ───
+        function cap(s) { return ({ claude: 'Claude', codex: 'Codex', antigravity: 'Anti', lovable: 'Lovable' })[s] || s; }
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('open');
+        }
+
+        function showCopyFallback(agent, text) {
+            document.getElementById('modal').innerHTML = `
+        <h3>Copy Prompt for ${state.agents[agent]?.label || agent}</h3>
+        <textarea class="notes-area" style="min-height:150px;" readonly onclick="this.select()">${text}</textarea>
+        <div class="modal-actions">
+            <button class="btn btn-teal" onclick="closeModal()">Done</button>
+        </div>
+    `;
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === '1') { e.preventDefault(); switchTab('overview'); }
+                if (e.key === '2') { e.preventDefault(); switchTab('agents'); }
+                if (e.key === '3') { e.preventDefault(); switchTab('tasks'); }
+                if (e.key === '4') { e.preventDefault(); switchTab('prompts'); }
+                if (e.key === '5') { e.preventDefault(); switchTab('lovable'); }
+                if (e.key === 'Enter') {
+                    const active = document.querySelector('.page.active');
+                    if (active.id === 'page-prompts') { e.preventDefault(); dispatchPrompt(); }
+                }
+            }
+        });
+
+        renderBridgeStatus();
+        pollBridgeState();
+        setInterval(pollBridgeState, 1500);
+    </script>
+
+</body>
+
+</html>

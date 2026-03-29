@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpsConnect AI | Operations Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg-color:#FAFAFA;--text-color:#1A1A1A;--text-secondary:#6B6B6B;--primary:#2E3A8C;--primary-invert:#fff;--accent:#FF6A3D;--accent-hover:#E85A30;--surface:#fff;--border:#E5E5E5;--radius:10px;--danger:#ff3b30;--success:#34c759;--warning:#ffcc00;--flash:#ff3b30;--shadow:0 2px 8px rgba(0,0,0,.04)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',-apple-system,sans-serif}
+body{background-color:var(--bg-color);background-image:radial-gradient(rgba(0,0,0,0.06) 1px, transparent 1px);background-size:24px 24px;color:var(--text-color);overflow-x:hidden;transition:background .3s,color .3s}
+.hidden{display:none!important}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#app-container{display:flex;height:100vh;width:100vw;overflow:hidden}
+.desktop-sidebar{display:none;width:260px;height:100vh;background:var(--surface);border-right:1px solid var(--border);padding:24px;flex-direction:column;flex-shrink:0}
+@media(min-width:768px){.desktop-sidebar{display:flex}.mobile-header{display:none}.main-content{overflow-y:auto}}
+.main-content{flex:1;height:100vh;overflow-y:auto;position:relative}
+.mobile-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--bg-color);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border)}
+.sidebar-logo{font-size:22px;font-weight:800;margin-bottom:32px;letter-spacing:-.02em;color:var(--primary)}
+.sidebar-nav{flex:1}
+.sidebar-actions{margin-top:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 14px;text-decoration:none;color:var(--text-color);font-weight:500;font-size:14px;border-radius:var(--radius);margin-bottom:6px;transition:background .2s;cursor:pointer}
+.nav-item:hover,.nav-item.active{background:var(--primary);color:var(--primary-invert)}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+h1,h2,h3,h4{font-weight:700}
+p{color:var(--text-secondary);line-height:1.5}
+.text-primary{color:var(--primary)!important}
+.text-gray{color:var(--text-secondary)!important}
+.text-success{color:var(--success)}
+.text-danger{color:var(--danger)!important}
+.text-sm{font-size:13px}
+.text-uppercase{text-transform:uppercase;letter-spacing:.5px}
+.font-bold{font-weight:700}
+.mt-1{margin-top:4px}.mt-2{margin-top:8px}.mt-3{margin-top:16px}.mt-4{margin-top:24px}
+.mb-2{margin-bottom:8px}.mb-3{margin-bottom:16px}.mb-4{margin-bottom:24px}
+.section-padding{padding:24px}
+.btn{border:none;padding:14px 28px;border-radius:var(--radius);font-weight:700;font-size:16px;cursor:pointer;transition:transform .1s,background .2s;text-align:center}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-secondary{background:var(--surface);color:var(--text-color)}
+.btn-block{display:block;width:100%}
+.btn-small{padding:8px 16px;font-size:14px}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-outline{background:transparent;color:var(--text-color);border:1px solid var(--border)}
+input,textarea,select{width:100%;padding:12px 14px;border:1px solid var(--border);background:var(--surface);color:var(--text-color);border-radius:var(--radius);font-size:15px;outline:none;transition:border-color .2s}
+input:focus{border-color:var(--primary)}
+.tag{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;background:#F0F0F0;color:var(--text-color);display:inline-block;text-transform:uppercase;letter-spacing:.3px}
+.tag.flash{background:rgba(255,59,48,.08);color:var(--flash)}
+.tag.success{background:rgba(52,199,89,.1);color:var(--success)}
+.tag.warn{background:rgba(255,106,61,.1);color:var(--accent)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 16px;border-radius:20px;border:none;background:var(--surface);color:var(--text-secondary);font-weight:600;cursor:pointer;white-space:nowrap;transition:.2s;font-size:13px}
+.tab.active{background:var(--primary);color:#fff}
+.tab:active{transform:scale(.95)}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;min-width:0}
+.dash-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:flex-start;gap:14px;transition:.2s}
+.dash-card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.dash-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.bg-success{background:rgba(52,199,89,.1);color:var(--success)}
+.bg-primary{background:rgba(46,58,140,.08);color:var(--primary)}
+.bg-warning{background:rgba(255,106,61,.08);color:var(--accent)}
+.bg-danger{background:rgba(255,59,48,.08);color:var(--danger)}
+.dash-info{min-width:0}
+.dash-info h3{font-size:22px;font-weight:800;margin:2px 0;color:var(--primary)}
+.dash-info span{font-size:11px}
+.task-card{background:#fff;border-radius:var(--radius);padding:14px;cursor:pointer;transition:transform .2s,box-shadow .2s;border:1px solid var(--border)}
+.task-card:hover{transform:translateY(-1px);box-shadow:var(--shadow);border-color:#ccc}
+.task-card.selected{border-color:var(--primary);box-shadow:0 0 0 2px rgba(46,58,140,.15)}
+.task-card:active{transform:scale(.98)}
+.task-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;border-top:1px solid var(--border);padding-top:10px;font-size:12px;color:var(--text-secondary)}
+.explore-layout{display:flex;flex-direction:column;height:100%}
+@media(min-width:768px){.explore-layout{flex-direction:row!important}.explore-sidebar{width:360px!important;border-right:1px solid var(--border);border-bottom:none!important}}
+.explore-sidebar{padding:14px;flex-shrink:0;display:flex;flex-direction:column;border-bottom:1px solid var(--border)}
+.explore-sidebar .task-list{overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.explore-map-container{flex:1;min-height:300px;position:relative;z-index:1}
+.detail-sheet{padding:0;position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-color)}
+.detail-content{padding:20px;flex:1;overflow-y:auto;padding-bottom:24px}
+.detail-header-flex{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.detail-title-col{flex:1}
+.detail-tags{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.composer-card{background:#fff;border-radius:12px;padding:18px;border:1px solid var(--border)}
+.step-num{width:26px;height:26px;background:var(--primary);color:#fff;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.fee-breakdown{font-size:13px}
+.fee-row{display:flex;justify-content:space-between;margin-bottom:6px;color:var(--text-secondary)}
+.fee-row.total{border-top:1px solid var(--border);padding-top:8px;font-weight:700;color:var(--text-color);margin-top:8px}
+.sticky-action-bar{padding:14px 20px 24px;background:rgba(250,250,250,.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;gap:10px;z-index:10;margin-top:auto}
+.action-btn-book{flex:1;padding:14px 28px;border-radius:var(--radius);font-weight:700;font-size:16px;color:#fff;background:var(--accent);border:none;cursor:pointer;transition:background .2s}
+.action-btn-book:hover{background:var(--accent-hover)}
+.action-btn-book:active{transform:scale(.98)}
+.poster-cell{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px}
+.avatar{width:40px;height:40px;border-radius:20px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.avatar.sm{width:32px;height:32px;border-radius:16px;font-size:12px}
+.poster-text{flex:1;display:flex;flex-direction:column;gap:1px}
+.poster-text .name{font-weight:700;font-size:14px;color:var(--text-color);display:flex;align-items:center;gap:5px}
+.poster-text .rating{font-size:12px;color:var(--text-secondary)}
+.trust-badge{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-color);font-weight:600;background:var(--bg-color);padding:5px 10px;border-radius:16px;border:1px solid var(--border)}
+.ai-processing{position:absolute;inset:0;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;border-radius:var(--radius)}
+.ai-processing.active{opacity:1;pointer-events:all}
+.spinner{width:36px;height:36px;border:3px solid rgba(46,58,140,.2);border-radius:50%;border-top-color:var(--primary);animation:spin 1s ease-in-out infinite;margin-bottom:.75rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.view-container{display:none;animation:fadeIn .3s ease}
+.view-container.active{display:block}
+.cluster-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.cluster-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.reorder-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.reorder-row:last-child{border-bottom:none}
+.affinity-dot{width:10px;height:10px;border-radius:5px;display:inline-block;margin-right:4px}
+.affinity-dot.high{background:var(--success)}
+.affinity-dot.medium{background:var(--warning)}
+.affinity-dot.low{background:var(--danger)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="app-container">
+<div class="desktop-sidebar">
+<div class="sidebar-logo">OpsConnect</div>
+<div class="sidebar-nav">
+<a class="nav-item active" onclick="switchView('feed')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>Live Feed</a>
+<a class="nav-item" onclick="switchView('reorders')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Nachbestellungen</a>
+<a class="nav-item" onclick="switchView('clusters')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Problem-Cluster</a>
+<a class="nav-item" onclick="switchView('techs')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>Techniker</a>
+<a class="nav-item" id="nav-whatsapp" onclick="switchView('whatsapp')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>WhatsApp <span id="wa-badge" style="background:#25D366;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:4px;display:none">0</span></a>
+</div>
+<div class="sidebar-actions">
+<button onclick="showAddToWhatsApp()" style="width:100%;display:flex;align-items:center;gap:8px;padding:10px 14px;background:#25D366;color:#fff;border:none;border-radius:var(--radius);font-weight:700;font-size:13px;cursor:pointer;margin-bottom:8px;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Add to WhatsApp</button>
+<div class="trust-badge"><svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Live Demo</div>
+</div>
+</div>
+<div class="main-content">
+<div class="mobile-header"><h2 class="font-bold" style="font-size:18px">OpsConnect</h2></div>
+<div class="section-padding" id="main-views"></div>
+</div>
+</div>
+<script>
+// ═══ DATA LAYER (from Codex mock_data.json + handwerker_profiles.py) ═══
+const companies=[{id:"company-001",name:"Sparkle Facilities GmbH",segment:"Office Cleaning",slack:"#sparkle-ops"},{id:"company-002",name:"MediClean Services",segment:"Healthcare",slack:"#mediclean-hotline"},{id:"company-003",name:"RetailShine Nord",segment:"Retail",slack:"#retailshine-alerts"}];
+const robots=[{id:"robot-001",model:"FML-S300",status:"maintenance",location:"Cologne",uptime:91.2,battery:86.1},{id:"robot-002",model:"FML-X200",status:"active",location:"Bonn",uptime:97.8,battery:92.5},{id:"robot-003",model:"FML-A100",status:"offline",location:"Dusseldorf",uptime:82.4,battery:78.3}];
+let reports=[
+{id:"r-001",company:"Sparkle Facilities GmbH",site:"Cologne HQ",robot_id:"robot-001",model:"FML-S300",tech:"Ralf M.",channel:"qr",raw:"Pads are worn out, need reorder",problem_type:"consumable_reorder",priority:"medium",status:"open",reorder_items:[{sku:"PAD-17-BLUE",name:"Blue scrub pad",qty:12}],recommended:"Bundle reorder with next route and confirm quantity today.",dup_key:"company-001::consumable_reorder",dup_count:2,ai_summary:"Consumables depleted. AI grouped with 1 similar reorder from same site.",date:new Date("2026-03-29T07:33:19Z")},
+{id:"r-002",company:"MediClean Services",site:"Bonn Klinikverbund",robot_id:"robot-002",model:"FML-X200",tech:"Aylin K.",channel:"whatsapp",raw:"Robot leaves water streaks after lobby run",problem_type:"cleaning_quality_issue",priority:"high",status:"open",reorder_items:[{sku:"SQG-200",name:"Rear squeegee kit",qty:2}],recommended:"Check squeegee and dirty water tank, dispatch maintenance if repeated.",dup_key:"company-002::cleaning_quality_issue",dup_count:1,ai_summary:"Water residue detected post-run. Squeegee or tank seal likely degraded.",date:new Date("2026-03-29T00:33:19Z")},
+{id:"r-003",company:"RetailShine Nord",site:"Dusseldorf Arcaden",robot_id:"robot-003",model:"FML-A100",tech:"Thomas B.",channel:"app",raw:"Battery warning, robot stops before floor is done",problem_type:"battery_or_power_issue",priority:"critical",status:"open",reorder_items:[],recommended:"Inspect charging dock alignment and battery health immediately.",dup_key:"company-003::battery_or_power_issue",dup_count:1,ai_summary:"Battery degradation confirmed. Unit halts mid-cycle. Dock check required.",date:new Date("2026-03-28T17:33:19Z")},
+{id:"r-004",company:"Sparkle Facilities GmbH",site:"Cologne HQ",robot_id:"robot-001",model:"FML-S300",tech:"Julia S.",channel:"whatsapp",raw:"Trash flap jammed again on unit near entrance",problem_type:"mechanical_blockage",priority:"high",status:"open",reorder_items:[{sku:"HINGE-SET-4",name:"Trash flap hinge set",qty:1}],recommended:"Send technician with hinge kit and inspect debris source at site.",dup_key:"company-001::mechanical_blockage",dup_count:1,ai_summary:"Recurring mechanical blockage in disposal flap. Hinge replacement recommended.",date:new Date("2026-03-28T10:33:19Z")},
+{id:"r-005",company:"MediClean Services",site:"Bonn Klinikverbund",robot_id:"robot-002",model:"FML-X200",tech:"Ralf M.",channel:"qr",raw:"Need detergent refill and warning sticker roll",problem_type:"consumable_reorder",priority:"low",status:"open",reorder_items:[{sku:"DET-NEUTRAL-5L",name:"Neutral detergent 5L",qty:3},{sku:"STICKER-CAUTION",name:"Caution floor sticker roll",qty:2}],recommended:"Include in weekly route restock.",dup_key:"company-002::consumable_reorder",dup_count:2,ai_summary:"Routine consumables request. Bundled with route restock schedule.",date:new Date("2026-03-28T03:33:19Z")},
+{id:"r-006",company:"RetailShine Nord",site:"Dusseldorf Arcaden",robot_id:"robot-003",model:"FML-A100",tech:"Aylin K.",channel:"qr",raw:"Pads are worn out, need reorder",problem_type:"consumable_reorder",priority:"medium",status:"open",reorder_items:[{sku:"PAD-17-BLUE",name:"Blue scrub pad",qty:12}],recommended:"Bundle reorder with next route and confirm quantity today.",dup_key:"company-003::consumable_reorder",dup_count:1,ai_summary:"Pad wear detected. AI bundled with regional consumable orders.",date:new Date("2026-03-27T20:33:19Z")},
+{id:"r-007",company:"Sparkle Facilities GmbH",site:"Cologne HQ",robot_id:"robot-001",model:"FML-S300",tech:"Thomas B.",channel:"whatsapp",raw:"Robot leaves water streaks after lobby run",problem_type:"cleaning_quality_issue",priority:"high",status:"triaged",reorder_items:[{sku:"SQG-200",name:"Rear squeegee kit",qty:2}],recommended:"Check squeegee and dirty water tank.",dup_key:"company-001::cleaning_quality_issue",dup_count:1,ai_summary:"Cleaning quality issue triaged. Technician dispatched.",date:new Date("2026-03-27T13:33:19Z")},
+{id:"r-008",company:"MediClean Services",site:"Bonn Klinikverbund",robot_id:"robot-002",model:"FML-X200",tech:"Julia S.",channel:"app",raw:"Battery warning, robot stops before floor is done",problem_type:"battery_or_power_issue",priority:"critical",status:"triaged",reorder_items:[],recommended:"Inspect charging dock alignment and battery health.",dup_key:"company-002::battery_or_power_issue",dup_count:1,ai_summary:"Battery issue triaged. Site visit scheduled.",date:new Date("2026-03-27T06:33:19Z")},
+{id:"r-009",company:"RetailShine Nord",site:"Dusseldorf Arcaden",robot_id:"robot-003",model:"FML-A100",tech:"Ralf M.",channel:"whatsapp",raw:"Trash flap jammed again on unit near entrance",problem_type:"mechanical_blockage",priority:"high",status:"triaged",reorder_items:[{sku:"HINGE-SET-4",name:"Trash flap hinge set",qty:1}],recommended:"Send technician with hinge kit.",dup_key:"company-003::mechanical_blockage",dup_count:1,ai_summary:"Mechanical blockage resolved. Hinge kit dispatched.",date:new Date("2026-03-26T23:33:19Z")}
+];
+const technicians=[
+{id:"tech-001",name:"Ralf Mertens",age:63,role:"Senior Servicetechniker",company:"Sparkle Facilities GmbH",region:["Cologne","Bonn"],channel:"phone",affinity:"low",exp:31,models:["FML-S300","FML-M80"],avail:"on_route",lastCheck:"07:45"},
+{id:"tech-002",name:"Aylin Kara",age:38,role:"Area Service Lead",company:"Sparkle Facilities GmbH",region:["Cologne","Dusseldorf"],channel:"app",affinity:"high",exp:12,models:["FML-S300","FML-A100"],avail:"available",lastCheck:"09:10"},
+{id:"tech-003",name:"Thomas Becker",age:57,role:"Field Technician",company:"MediClean Services",region:["Bonn","Koblenz"],channel:"whatsapp",affinity:"medium",exp:22,models:["FML-X200","FML-M80"],avail:"available",lastCheck:"17:30"},
+{id:"tech-004",name:"Julia Schneider",age:45,role:"Operations Technician",company:"RetailShine Nord",region:["Dusseldorf","Essen"],channel:"app",affinity:"high",exp:15,models:["FML-A100","FML-S300"],avail:"busy",lastCheck:"08:20"},
+{id:"tech-005",name:"Mehmet Yildiz",age:52,role:"Mobile Servicetechniker",company:"Urban Mall Operations",region:["Frankfurt","Mainz"],channel:"phone",affinity:"low",exp:26,models:["FML-A100","FML-T500"],avail:"available",lastCheck:"06:55"},
+{id:"tech-006",name:"Sophie Hartmann",age:34,role:"Robotics Support",company:"Nova Healthcare",region:["Stuttgart"],channel:"app",affinity:"high",exp:9,models:["FML-S300","FML-X200"],avail:"available",lastCheck:"09:35"},
+{id:"tech-007",name:"Jonas Vogel",age:41,role:"Depot Technician",company:"Transit Clean Systems",region:["Berlin","Potsdam"],channel:"whatsapp",affinity:"medium",exp:14,models:["FML-T500","FML-X200"],avail:"on_route",lastCheck:"22:10"},
+{id:"tech-008",name:"Clara Neumann",age:29,role:"Junior Service Engineer",company:"Pioneer Logistics",region:["Hamburg"],channel:"app",affinity:"high",exp:5,models:["FML-X200"],avail:"available",lastCheck:"10:00"},
+{id:"tech-009",name:"Sebastian Keller",age:49,role:"Senior Maintenance",company:"Apex Manufacturing",region:["Nuremberg"],channel:"phone",affinity:"low",exp:24,models:["FML-X200","FML-T500"],avail:"busy",lastCheck:"05:40"},
+{id:"tech-010",name:"Laura Fischer",age:36,role:"Regional Field Engineer",company:"Prime Education",region:["Munich","Augsburg"],channel:"app",affinity:"high",exp:11,models:["FML-S300","FML-A100"],avail:"available",lastCheck:"08:55"},
+{id:"tech-011",name:"Daniel Kruger",age:55,role:"Independent Partner",company:"Municipal Service Pool",region:["Leipzig"],channel:"whatsapp",affinity:"medium",exp:28,models:["FML-M80","FML-A100"],avail:"available",lastCheck:"15:25"},
+{id:"tech-012",name:"Elena Richter",age:32,role:"Customer Success Tech",company:"Grand Hospitality",region:["Hamburg","Bremen"],channel:"app",affinity:"high",exp:8,models:["FML-S300","FML-A100"],avail:"available",lastCheck:"09:50"}
+];
+
+// ═══ WHATSAPP MOCK DATA (replaced by live API when backend is running) ═══
+let waConversations=[
+{phone:"+4915123456789",profile_name:"Thomas Becker",last_at:"2026-03-29T09:14:00Z",message_count:6,last_message:"Danke, Wischer bestellt!",last_direction:"inbound"},
+{phone:"+4917698765432",profile_name:"Ralf Mertens",last_at:"2026-03-29T08:45:00Z",message_count:4,last_message:"✅ Self-serviceable — ggf. Teile: SQG-200",last_direction:"outbound"},
+{phone:"+4916512345678",profile_name:"Julia Schneider",last_at:"2026-03-29T07:30:00Z",message_count:2,last_message:"🔋 Batterie-Problem erkannt...",last_direction:"outbound"}
+];
+let waThreads={
+"+4915123456789":[
+{id:"wa-1",phone:"+4915123456789",profile_name:"Thomas Becker",direction:"inbound",body:"Hallo! Roboter hinterlässt Wasserstreifen nach dem Lobby-Lauf",created_at:"2026-03-29T09:00:00Z"},
+{id:"wa-2",phone:"+4915123456789",profile_name:"OpsBot",direction:"outbound",body:"💧 *Reinigungsqualität*\n1. Heckwischer (SQG-200) prüfen\n2. Schmutzwassertank auf Dichtheit testen\n3. Wischerset bestellen bei anhaltenden Streifen\n\n✅ Self-serviceable — ggf. Teile: SQG-200",created_at:"2026-03-29T09:00:15Z"},
+{id:"wa-3",phone:"+4915123456789",profile_name:"Thomas Becker",direction:"inbound",body:"Wie bestelle ich den Wischer?",created_at:"2026-03-29T09:10:00Z"},
+{id:"wa-4",phone:"+4915123456789",profile_name:"OpsBot",direction:"outbound",body:"📦 *Nachbestellung SQG-200*\nSende an parts@futuremachinelabs.de:\n• SKU: SQG-200\n• Menge: 1-2 Sets\n• Standort: Bonn Klinikverbund\n\nOder nutze das App-Formular — dann läuft alles automatisch!\n\n✅ Self-serviceable",created_at:"2026-03-29T09:10:08Z"},
+{id:"wa-5",phone:"+4915123456789",profile_name:"Thomas Becker",direction:"inbound",body:"Super, hab die App. Meldung gemacht.",created_at:"2026-03-29T09:13:50Z"},
+{id:"wa-6",phone:"+4915123456789",profile_name:"OpsBot",direction:"outbound",body:"👍 Perfekt! Deine Meldung wurde als Feld-Report erfasst. Das Ops-Team sieht es im Dashboard.\n\n✅ Self-serviceable",created_at:"2026-03-29T09:14:00Z"}
+],
+"+4917698765432":[
+{id:"wa-7",phone:"+4917698765432",profile_name:"Ralf Mertens",direction:"inbound",body:"Maschine macht Streifen am Boden",created_at:"2026-03-29T08:40:00Z"},
+{id:"wa-8",phone:"+4917698765432",profile_name:"OpsBot",direction:"outbound",body:"💧 *Reinigungsqualität*\n1. Heckwischer (SQG-200) prüfen\n2. Schmutzwassertank auf Dichtheit testen\n3. Wischerset bestellen bei anhaltenden Streifen\n\n✅ Self-serviceable — ggf. Teile: SQG-200",created_at:"2026-03-29T08:40:12Z"},
+{id:"wa-9",phone:"+4917698765432",profile_name:"Ralf Mertens",direction:"inbound",body:"ok danke",created_at:"2026-03-29T08:44:50Z"},
+{id:"wa-10",phone:"+4917698765432",profile_name:"OpsBot",direction:"outbound",body:"Gerne! Wenn das Problem weiter besteht, einfach nochmal melden.\n\n✅ Self-serviceable",created_at:"2026-03-29T08:45:00Z"}
+],
+"+4916512345678":[
+{id:"wa-11",phone:"+4916512345678",profile_name:"Julia Schneider",direction:"inbound",body:"Batterie leer, Roboter stoppt mitten beim Reinigen",created_at:"2026-03-29T07:28:00Z"},
+{id:"wa-12",phone:"+4916512345678",profile_name:"OpsBot",direction:"outbound",body:"🔋 *Batterie-Problem*\n1. Ladestation-Ausrichtung prüfen\n2. Dock-Kontakte reinigen\n3. Akkukapazität < 60%? → Austausch melden\n\n⚠️ Parts needed — Teilenummer: BATT-FML-X",created_at:"2026-03-29T07:28:10Z"}
+]
+};
+let selectedWaPhone=null;
+let waNumber={number:"+14155238886",display:"+14155238886",sandbox_mode:true,wa_link:"https://wa.me/14155238886",instructions:"Sandbox: save this number and send 'join <sandbox-keyword>' first"};
+
+let currentView='feed',selectedId=null,feedFilter='all';
+
+// ═══ COMPUTED ═══
+const openReports=()=>reports.filter(r=>r.status==='open');
+const triagedReports=()=>reports.filter(r=>r.status!=='open');
+const filteredReports=()=>{const o=openReports();if(feedFilter==='all')return o;if(['critical','high','medium','low'].includes(feedFilter))return o.filter(r=>r.priority===feedFilter);return o.filter(r=>r.channel===feedFilter)};
+const allReorderItems=()=>{const m={};openReports().forEach(r=>r.reorder_items.forEach(i=>{const k=i.sku;if(!m[k])m[k]={sku:i.sku,name:i.name,qty:0,companies:new Set()};m[k].qty+=i.qty;m[k].companies.add(r.company)}));return Object.values(m).map(x=>({...x,companies:[...x.companies]}))};
+const clusters=()=>{const g={};openReports().forEach(r=>{if(!g[r.dup_key])g[r.dup_key]={key:r.dup_key,company:r.company,type:r.problem_type,priority:r.priority,count:0,robots:new Set(),recommended:r.recommended,reports:[]};g[r.dup_key].count++;g[r.dup_key].robots.add(r.model);g[r.dup_key].reports.push(r)});const pr={critical:4,high:3,medium:2,low:1};return Object.values(g).sort((a,b)=>(pr[b.priority]||0)-(pr[a.priority]||0))};
+const slaRisk=()=>openReports().filter(r=>(Date.now()-r.date.getTime())>12*3600000).length;
+const pendingReorders=()=>openReports().reduce((s,r)=>s+r.reorder_items.length,0);
+
+// ═══ NAVIGATION ═══
+function switchView(v){currentView=v;selectedId=null;document.querySelectorAll('.nav-item').forEach((n,i)=>{const views=['feed','reorders','clusters','techs','whatsapp'];n.classList.toggle('active',views[i]===v)});if(v==='whatsapp')loadWaConversations();render()}
+
+// ═══ TIME HELPER ═══
+function timeAgo(d){const m=Math.floor((Date.now()-d.getTime())/60000);return m<60?m+'m ago':Math.floor(m/60)+'h ago'}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase()}
+
+// ═══ RENDER ═══
+function render(){
+const el=document.getElementById('main-views');
+if(currentView==='feed')renderFeed(el);
+else if(currentView==='reorders')renderReorders(el);
+else if(currentView==='clusters')renderClusters(el);
+else if(currentView==='techs')renderTechs(el);
+}
+
+function renderStats(){
+const open=openReports().length;const health=Math.max(80,Math.round(94-open));
+return `<div class="dashboard-grid mb-4">
+<div class="dash-card"><div class="dash-icon bg-success">✓</div><div class="dash-info"><span class="text-gray text-sm font-bold text-uppercase">Fleet Health</span><h3>${health}%</h3></div></div>
+<div class="dash-card"><div class="dash-icon bg-warning">⚠</div><div class="dash-info"><span class="text-gray text-sm font-bold text-uppercase">Open</span><h3>${open}</h3></div></div>
+<div class="dash-card"><div class="dash-icon bg-primary">✓</div><div class="dash-info"><span class="text-gray text-sm font-bold text-uppercase">Triaged</span><h3>${triagedReports().length}</h3></div></div>
+<div class="dash-card"><div class="dash-icon bg-danger">📦</div><div class="dash-info"><span class="text-gray text-sm font-bold text-uppercase">Reorders</span><h3>${pendingReorders()}</h3></div></div>
+<div class="dash-card"><div class="dash-icon bg-danger">⏰</div><div class="dash-info"><span class="text-gray text-sm font-bold text-uppercase">SLA Risk</span><h3>${slaRisk()}</h3></div></div>
+</div>`;
+}
+
+function renderFeed(el){
+const fr=filteredReports().sort((a,b)=>b.date-a.date);
+const tabs=['all','critical','high','whatsapp','qr','app'].map(t=>`<button class="tab ${feedFilter===t?'active':''}" onclick="feedFilter='${t}';render()">${t==='all'?'Alle':t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join('');
+let cards='';
+fr.forEach(r=>{const pc=r.priority==='critical'?'flash':r.priority==='high'?'warn':'';const dup=r.dup_count>1?`<span class="tag">${r.dup_count}x ähnlich</span>`:'';
+cards+=`<div class="task-card ${r.id===selectedId?'selected':''}" onclick="selectReport('${r.id}')">
+<div class="font-bold mb-2" style="font-size:14px;line-height:1.4">"${r.raw}"</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="tag ${pc}" style="text-transform:uppercase">${r.priority}</span><span class="tag">via ${r.channel}</span>${dup}</div>
+<div class="task-footer"><span class="font-bold text-sm">${r.model} · ${r.company.split(' ')[0]}</span><span class="text-sm">${timeAgo(r.date)}</span></div></div>`;});
+const detail=selectedId?renderDetail(reports.find(x=>x.id===selectedId)):`<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-secondary)"><div style="text-align:center"><div style="font-size:48px;margin-bottom:12px">📋</div><div class="font-bold text-gray">Meldung auswählen</div></div></div>`;
+el.innerHTML=renderStats()+`<div class="explore-layout" style="height:calc(100vh - 240px);min-height:400px;flex-direction:row;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative">
+<div class="explore-sidebar" style="width:360px;display:flex;flex-direction:column;background:var(--bg-color)">
+<div class="mb-2" style="display:flex;justify-content:space-between;align-items:center"><h3 class="font-bold" style="font-size:15px">Eingang</h3><span class="tag flash">AI Sorted</span></div>
+<div class="tabs">${tabs}</div>
+<div class="task-list">${cards||'<div class="text-gray text-sm" style="text-align:center;padding:32px">Keine offenen Meldungen</div>'}</div>
+<div class="mt-2" style="border-top:1px solid var(--border);padding-top:10px">
+<div class="text-sm text-gray font-bold mb-2 text-uppercase">Simulator</div>
+<input type="text" id="sim-input" placeholder="z.B. Batterie ist leer..." style="margin-bottom:8px;padding:10px 12px;font-size:14px">
+<div style="display:flex;gap:6px"><button class="btn btn-primary btn-block btn-small" style="padding:8px 4px" onclick="simulateIngest('whatsapp')">WhatsApp</button><button class="btn btn-secondary btn-block btn-small" style="padding:8px 4px" onclick="simulateIngest('qr')">QR-Code</button><button class="btn btn-secondary btn-block btn-small" style="padding:8px 4px" onclick="simulateIngest('app')">App</button></div>
+</div>
+<div class="ai-processing" id="feed-ai-spinner"><div class="spinner"></div><h3 class="font-bold mb-2" style="color:var(--primary)">AI Processing...</h3><div class="text-gray text-sm" id="feed-ai-text">Jargon standardisieren...</div></div>
+</div>
+<div class="explore-map-container detail-sheet" style="background:var(--surface)">${detail}</div>
+</div>`;
+}
+
+function renderDetail(r){
+if(!r)return'';
+const pc=r.priority==='critical'?'flash':r.priority==='high'?'warn':'';
+const reorderHtml=r.reorder_items.length?`<div class="composer-card mb-3" style="padding:16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div class="step-num">📦</div><h4 class="font-bold text-sm text-uppercase">Nachbestellungen</h4></div>${r.reorder_items.map(i=>`<div class="reorder-row"><span class="font-bold">${i.name}</span><span>${i.qty}x · ${i.sku}</span></div>`).join('')}</div>`:'';
+const techObj=technicians.find(t=>r.tech.startsWith(t.name.split(' ')[0]));
+const techHtml=techObj?`<div class="poster-cell"><div class="avatar">${initials(techObj.name)}</div><div class="poster-text"><span class="name">${techObj.name} <span class="affinity-dot ${techObj.affinity}"></span></span><span class="rating">${techObj.role} · via ${techObj.channel}</span></div></div>`:'';
+return `<div class="detail-content">
+<div class="detail-header-flex"><div class="detail-title-col"><h2 style="font-size:20px;font-weight:800">${r.model}</h2><p class="text-gray mt-1 font-bold text-sm text-uppercase">${r.site} · ${r.company}</p></div></div>
+<div class="detail-tags mb-3"><span class="tag ${pc} font-bold text-uppercase">${r.priority}</span><span class="tag text-uppercase">${r.status}</span><span class="tag">via ${r.channel}</span>${r.dup_count>1?`<span class="tag">${r.dup_count}x ähnlich</span>`:''}</div>
+<div class="composer-card mb-3" style="padding:16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div class="step-num">AI</div><h4 class="font-bold text-sm text-uppercase">KI-Analyse</h4></div><p class="text-primary font-bold" style="font-size:14px">${r.ai_summary}</p></div>
+<div class="composer-card mb-3" style="padding:16px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div class="step-num">→</div><h4 class="font-bold text-sm text-uppercase">Empfohlene Aktion</h4></div><p style="font-size:14px;color:var(--text-color)">${r.recommended}</p></div>
+${reorderHtml}
+<div class="composer-card mb-3" style="padding:16px"><h4 class="font-bold mb-2 text-sm text-uppercase text-gray">Rohdaten</h4><div class="fee-breakdown"><div class="fee-row"><span>Techniker</span><span class="font-bold text-primary">${r.tech}</span></div><div class="fee-row"><span>Kanal</span><span class="font-bold">${r.channel}</span></div><div class="fee-row"><span>Originaltext</span><span style="font-style:italic">"${r.raw}"</span></div></div></div>
+${techHtml}
+</div>
+<div class="sticky-action-bar">
+${r.status==='open'?`<button class="btn btn-outline btn-small" onclick="updateStatus('${r.id}','triaged')">Triage</button><button class="action-btn-book" onclick="updateStatus('${r.id}','ordered')">Teile bestellen</button>`:`<button class="action-btn-book" onclick="updateStatus('${r.id}','resolved')">Erledigt</button>`}
+</div>`;
+}
+
+function renderReorders(el){
+const items=allReorderItems();
+const totalUnits=items.reduce((s,i)=>s+i.qty,0);
+el.innerHTML=renderStats()+`<h2 class="font-bold mb-3" style="font-size:20px">Nachbestellungen · ${items.length} Artikel · ${totalUnits} Einheiten</h2>
+${items.length?items.map(i=>`<div class="cluster-card"><div class="cluster-header"><div><h3 class="font-bold" style="font-size:16px">${i.name}</h3><p class="text-gray text-sm">SKU: ${i.sku}</p></div><div style="text-align:right"><h3 class="font-bold text-danger" style="font-size:20px">${i.qty}x</h3><p class="text-sm text-gray">${i.companies.length} Firma${i.companies.length>1?'n':''}</p></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${i.companies.map(c=>`<span class="tag">${c.split(' ')[0]}</span>`).join('')}</div>
+<button class="btn btn-primary btn-block btn-small mt-3" onclick="alert('Bestellung für ${i.name} ausgelöst!')">Jetzt bestellen</button></div>`).join(''):'<div class="text-gray" style="text-align:center;padding:48px">Keine offenen Nachbestellungen</div>'}`;
+}
+
+function renderClusters(el){
+const cl=clusters();
+el.innerHTML=renderStats()+`<h2 class="font-bold mb-3" style="font-size:20px">Problem-Cluster · ${cl.length} Gruppen</h2>
+${cl.map(c=>{const pc=c.priority==='critical'?'flash':c.priority==='high'?'warn':'';const typeLabel=c.type.replace(/_/g,' ');
+return `<div class="cluster-card"><div class="cluster-header"><div><h3 class="font-bold" style="font-size:15px">${typeLabel}</h3><p class="text-gray text-sm">${c.company}</p></div><div style="display:flex;gap:6px;align-items:center"><span class="tag ${pc} text-uppercase">${c.priority}</span><span class="tag">${c.count} Meldungen</span></div></div>
+<p style="font-size:13px;margin:8px 0;color:var(--text-secondary)">Roboter: ${[...c.robots].join(', ')}</p>
+<div class="composer-card" style="padding:12px;margin-top:8px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><div class="step-num" style="width:22px;height:22px;font-size:10px">→</div><span class="font-bold text-sm">Empfehlung</span></div><p class="text-sm">${c.recommended}</p></div></div>`}).join('')}`;
+}
+
+function renderTechs(el){
+const channelIcon={phone:'📞',whatsapp:'💬',app:'📱'};
+const availColor={available:'success',busy:'warn',on_route:'flash'};
+el.innerHTML=renderStats()+`<h2 class="font-bold mb-3" style="font-size:20px">Techniker-Übersicht · ${technicians.length} Personen</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">
+${technicians.map(t=>`<div class="task-card" style="cursor:default"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div class="avatar">${initials(t.name)}</div><div><div class="font-bold" style="font-size:15px">${t.name}, ${t.age}</div><div class="text-gray text-sm">${t.role}</div></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="tag"><span class="affinity-dot ${t.affinity}"></span>${t.affinity==='high'?'Digital fit':t.affinity==='medium'?'Basis digital':'Low-tech'}</span><span class="tag">${channelIcon[t.channel]||'📱'} ${t.channel}</span><span class="tag ${availColor[t.avail]||''}">${t.avail}</span></div>
+<div class="fee-breakdown"><div class="fee-row"><span>Firma</span><span class="font-bold">${t.company.split(' ').slice(0,2).join(' ')}</span></div><div class="fee-row"><span>Region</span><span>${t.region.join(', ')}</span></div><div class="fee-row"><span>Erfahrung</span><span class="font-bold">${t.exp} Jahre</span></div><div class="fee-row"><span>Roboter</span><span>${t.models.join(', ')}</span></div><div class="fee-row"><span>Letzter Check</span><span>${t.lastCheck}</span></div></div></div>`).join('')}
+</div>`;
+}
+
+// ═══ ACTIONS ═══
+function selectReport(id){selectedId=id;render()}
+function updateStatus(id,status){const r=reports.find(x=>x.id===id);if(r){r.status=status;if(status==='resolved')selectedId=null;}render()}
+
+function simulateIngest(channel){
+const input=document.getElementById('sim-input');
+const val=input.value.trim()||(channel==='whatsapp'?"Wasser überall unter dem Gerät":"QR: Scharnier gebrochen");
+input.value='';
+const ov=document.getElementById('feed-ai-spinner');ov.classList.add('active');
+setTimeout(()=>{document.getElementById('feed-ai-text').innerText="Priorität bestimmen...";
+setTimeout(()=>{ov.classList.remove('active');
+let p="medium";const lc=val.toLowerCase();
+if(lc.includes('wasser')||lc.includes('broken')||lc.includes('dead')||lc.includes('batterie')||lc.includes('leer'))p="critical";
+else if(lc.includes('jam')||lc.includes('klemm')||lc.includes('warn')||lc.includes('streifen'))p="high";
+const nr={id:'r-'+Math.random().toString(36).substr(2,5),company:"Demo GmbH",site:"Demo Standort",robot_id:"robot-001",model:"FML-X200 (Auto)",tech:"Demo User",channel,raw:val,problem_type:"auto_classified",priority:p,status:"open",reorder_items:[],recommended:"AI: Meldung erfasst und an Operations weitergeleitet.",dup_key:"demo::auto",dup_count:1,ai_summary:`KI hat "${channel}"-Eingang transkribiert und als ${p} eingestuft.`,date:new Date()};
+reports.unshift(nr);selectedId=nr.id;feedFilter='all';render();
+},700)},500);
+}
+
+// Init
+render();
+</script>
+</body>
+</html>

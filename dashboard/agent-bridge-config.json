@@ -1,0 +1,37 @@
+{
+  "port": 8765,
+  "agents": {
+    "claude": {
+      "display_name": "Claude Code",
+      "app_name": "Claude",
+      "focus_strategy": "last",
+      "click_target": {
+        "x_px": 125.7,
+        "y_px": 844.8
+      }
+    },
+    "codex": {
+      "display_name": "Codex",
+      "app_name": "Codex",
+      "click_target": {
+        "x_px": 674.8,
+        "y_px": 862.7
+      },
+      "input_mode": "direct_type"
+    },
+    "antigravity": {
+      "display_name": "Antigravity",
+      "app_name": "Antigravity",
+      "focus_strategy": "last",
+      "click_target": {
+        "x_px": 576.3,
+        "y_px": 900.6
+      }
+    },
+    "lovable": {
+      "display_name": "Lovable",
+      "app_name": "Google Chrome",
+      "browser_tab_hint": "lovable.dev"
+    }
+  }
+}

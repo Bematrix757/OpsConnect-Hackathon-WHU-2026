@@ -1,0 +1,51 @@
+{
+  "name": "Data Schema Contract",
+  "version": "1.0",
+  "schemas": {
+    "robot": {
+      "id": "string (UUID)",
+      "model": "string (e.g., 'FML-X200', 'FML-A100', 'FML-S300')",
+      "firmware_version": "string (semver)",
+      "deployment_id": "string (UUID, nullable)",
+      "status": "enum: active, maintenance, offline, decommissioned",
+      "industry": "string",
+      "location": "string (city, country)",
+      "uptime_percent": "float (0-100)",
+      "last_maintenance": "ISO8601 datetime",
+      "installed_date": "ISO8601 datetime",
+      "sensor_count": "integer",
+      "battery_health": "float (0-100)"
+    },
+    "deployment": {
+      "id": "string (UUID)",
+      "client_name": "string",
+      "client_industry": "string",
+      "location": "string",
+      "robot_count": "integer",
+      "start_date": "ISO8601 datetime",
+      "contract_end": "ISO8601 datetime",
+      "status": "enum: active, planned, completed, suspended",
+      "monthly_revenue": "float"
+    },
+    "maintenance_log": {
+      "id": "string (UUID)",
+      "robot_id": "string (UUID)",
+      "type": "enum: preventive, corrective, emergency",
+      "description": "string",
+      "cost": "float",
+      "duration_hours": "float",
+      "date": "ISO8601 datetime",
+      "technician": "string"
+    },
+    "incident": {
+      "id": "string (UUID)",
+      "robot_id": "string (UUID)",
+      "severity": "enum: low, medium, high, critical",
+      "description": "string",
+      "resolution": "string (nullable)",
+      "created_at": "ISO8601 datetime",
+      "resolved_at": "ISO8601 datetime (nullable)",
+      "downtime_hours": "float"
+    }
+  }
+}
